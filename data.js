@@ -10,21 +10,22 @@ const SITE = {
   avisoDemo: "Versão demonstrativa: sem backend e sem pagamento real. Contas, pedidos, progresso e anotações ficam só neste navegador (localStorage)."
 };
 
-/* IA integrada (Luna) — CONFIGURAÇÃO
-   Hoje a Luna responde por regras (sem custo, sem chave, offline).
-   Para IA de verdade, ligue um backend seu e preencha abaixo:
-   - habilitada: true
-   - provedor: "openai" | "gemini" | "anthropic" (só para registro)
-   - modelo: ex. "gpt-4o-mini"
-   - endpoint: URL do SEU backend, ex. "/api/chat"
+/* IA integrada (Mara) — VERSÃO GRATUITA (Gemini)
+   A Mara responde por regras quando o backend não está disponível.
+   Com o backend gratuito ligado, ela usa o Gemini (plano gratuito).
+   - habilitada: true, endpoint: "/api/chat" (função em api/chat.js)
+   - provedor: "gemini", modelo: "gemini-2.0-flash" (modelo Flash,
+     com plano gratuito — confira o plano gratuito atual no
+     Google AI Studio e ajuste GEMINI_MODEL no backend se preciso)
    NUNCA coloque chave de API aqui: este repositório é público.
-   O backend guarda a chave em variável de ambiente, recebe
+   A chave gratuita do Gemini fica só como variável de ambiente
+   GEMINI_API_KEY no servidor (Vercel). O backend recebe
    { mensagem, historico } e devolve { resposta: "..." }. */
 const IA_CONFIG = {
-  habilitada: false,
-  provedor: "",
-  modelo: "",
-  endpoint: "",
+  habilitada: true,
+  provedor: "gemini",
+  modelo: "gemini-2.0-flash",
+  endpoint: "/api/chat",
 };
 
 const CHAPTERS_PYTHON = [

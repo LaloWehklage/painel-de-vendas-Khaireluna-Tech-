@@ -19,10 +19,11 @@ Não há build, dependências nem backend.
 
 ## Arquivos
 
-- `index.html` — estrutura: Início, Loja, Mentoria, Serviços, Contato, Minha conta / AVA, carrinho, checkout e chatbot Luna.
+- `index.html` — estrutura: Início, Loja, Mentoria, Serviços, Contato, Minha conta / AVA, carrinho, checkout e chatbot Mara.
 - `styles.css` — visual responsivo e acessível (roxo/dourado/verde-água).
 - `data.js` — **todos os produtos, preços e capítulos editáveis aqui**.
 - `app.js` — carrinho, contas, AVA, serviços e chatbot (só localStorage).
+- `api/chat.js` — backend gratuito da Mara (Gemini, plano gratuito), para deploy na Vercel.
 - `README.md` — este arquivo.
 
 ## O que cada seção faz
@@ -44,19 +45,34 @@ Não há build, dependências nem backend.
 - **Carrinho / checkout:** alterar quantidade, remover, total. Checkout simulado com Pix:
   mostra um código Pix **fictício/placeholder** e registra o pedido como
   “Aguardando pagamento (simulação Pix)”. Nenhum pagamento real é feito.
-- **Chatbot Luna:** botão flutuante "Luna". Respostas por regras/keywords sobre produtos,
-  preços, mentoria, serviços, entrega, pagamento, contato e como criar conta.
+- **Chatbot Mara:** botão flutuante "Mara". Sem backend, responde por regras/keywords sobre produtos,
+  preços, mentoria, serviços, entrega, pagamento, contato e como criar conta. Com o backend
+  gratuito ligado (abaixo), responde com o Gemini gratuito.
 
-## IA integrada (Luna)
+## IA integrada (gratuita) — Mara com Gemini
 
-Hoje a Luna responde por regras/keywords, sem custo e sem chave de API.
-Para IA de verdade, o site já está preparado:
+A Mara já vem configurada para a versão gratuita: `IA_CONFIG` em `data.js` usa
+provedor `gemini`, modelo `gemini-2.0-flash` e endpoint `/api/chat`.
+Sem backend, ela responde por regras/keywords, sem custo. Com o backend ligado,
+ela responde com o Gemini (plano gratuito) e, se falhar, volta sozinha para as regras.
 
-1. Crie uma conta no provedor de IA que preferir (OpenAI, Google Gemini ou Anthropic) e gere uma chave de API.
-2. Crie um pequeno backend (ex.: uma função serverless na Vercel/Netlify, ou um servidor Node) que recebe `{ mensagem, historico }`, chama o provedor com a chave guardada em variável de ambiente no servidor e devolve `{ resposta: "..." }`.
-3. Em `data.js`, no `IA_CONFIG`, coloque `habilitada: true`, o provedor, o modelo e o `endpoint` do seu backend.
+Para ligar a versão gratuita, em 3 passos:
 
-Nunca coloque a chave de API no `data.js`, no `app.js` ou em qualquer arquivo do repositório: ele é público e a chave seria roubada. A IA real tem custo por uso, conforme o provedor e o modelo. Se o backend falhar ou não estiver configurado, a Luna volta sozinha para as respostas por regras.
+1. **Chave gratuita do Gemini:** entre no Google AI Studio, crie uma chave de API
+   gratuita (plano gratuito, sem cartão). Guarde a chave — ela não vai para o chat
+   nem para o repositório.
+2. **Deploy gratuito na Vercel:** importe este repositório na Vercel (plano gratuito)
+   e publique. O arquivo `api/chat.js` vira a função `/api/chat` automaticamente.
+   No GitHub Pages o `/api/chat` não existe — é preciso a Vercel (ou outro host
+   com funções serverless) para a IA funcionar.
+3. **Variável de ambiente:** na Vercel, em Settings > Environment Variables,
+   crie `GEMINI_API_KEY` com a chave do passo 1. Opcional: `GEMINI_MODEL` para
+   trocar o modelo Flash. Faça o redeploy.
+
+Nunca coloque a chave de API no `data.js`, no `app.js`, no `api/chat.js` ou em
+qualquer arquivo do repositório: ele é público e a chave seria roubada. O plano
+gratuito do Gemini tem limites de uso e pode usar os dados para melhorar os
+produtos do Google — para uso com dados sensíveis, use o plano pago.
 
 ## Produtos e preços — PLACEHOLDERS
 
@@ -88,6 +104,7 @@ Tudo fica só no navegador do usuário, sem servidor:
 - `khaireluna_progress` — capítulos concluídos por livro
 - `khaireluna_notes` — anotações por produto
 - `khaireluna_service_requests` — solicitações de serviço
+- `khaireluna_interesses` — interesses em e-books “Em breve” (botão “Quero ser avisado”)
 
 Limpar os dados do site no navegador apaga contas, pedidos, progresso e anotações.
 
