@@ -27,7 +27,7 @@ const SITE = {
    Criar em: Google Cloud Console > APIs e serviços > Credenciais > Criar credencial
    > ID do cliente OAuth, com origem JavaScript autorizada:
    https://painel-de-vendas-khaireluna-tech.vercel.app */
-const GOOGLE_CLIENT_ID = "";
+const GOOGLE_CLIENT_ID = "968486237217-nvduksfg8jqnaqutnii8nokqhtm605ai.apps.googleusercontent.com";
 
 const IA_CONFIG = {
   habilitada: true,
