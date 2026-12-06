@@ -39,6 +39,13 @@
   .acoes-msg{margin-top:10px}
   .btn-pdf{background:#fff;color:#2a1445;border:1px solid #d0d5dd;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600}
   .btn-pdf:hover{border-color:#2a1445}
+  .tabela-wrap{overflow-x:auto;margin:10px 0}
+  table.tabela-mara{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+  table.tabela-mara th,table.tabela-mara td{border:1px solid #e4e7ec;padding:8px 10px;text-align:left}
+  table.tabela-mara th{background:#f3eff8;color:#2a1445}
+  .grafico-mara{margin:12px 0}
+  .grafico-mara h3{margin:0 0 8px;font-size:15px;color:#101828}
+  .grafico-mara svg{width:100%;height:auto;display:block}
   form{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:14px 16px 18px;border-top:1px solid #e4e7ec}
   .campo{max-width:820px;margin:0 auto;display:flex;gap:10px}
   input{flex:1;background:#fff;color:#0f172a;border:1px solid #d0d5dd;border-radius:10px;padding:13px 18px;font-size:16px;outline:none}
@@ -73,6 +80,8 @@
       <button type="button">Adiciona o e-book Python no carrinho</button>
       <button type="button">Escreve um texto sobre programação para iniciantes</button>
       <button type="button">Cria um PDF com um resumo de Python</button>
+      <button type="button">Mostra uma tabela com os preços</button>
+      <button type="button">Cria um gráfico com os preços dos produtos</button>
     </div>
   </div>
   <div id="mensagens"></div>
@@ -166,11 +175,119 @@ function gerarPDF(titulo, texto) {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
+// Renderiza as respostas da Mara: tabelas em markdown (| colunas | com
+// linha de ---) viram tabelas HTML de verdade, e **negrito** vira <b>.
+// O texto é escapado antes, então nada do que a IA escrever vira HTML.
+function escaparHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function comNegrito(s) { return s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); }
+function renderizarMensagem(texto) {
+  const linhas = escaparHtml(texto).split("\n");
+  let html = "";
+  let i = 0;
+  while (i < linhas.length) {
+    const linha = linhas[i].trim();
+    const prox = (linhas[i + 1] || "").trim();
+    if (linha.startsWith("|") && /^\|?[\s:|-]+\|?$/.test(prox) && prox.includes("-")) {
+      const cab = linha.split("|").map(c => c.trim()).filter(Boolean);
+      i += 2;
+      let corpo = "";
+      while (i < linhas.length && linhas[i].trim().startsWith("|")) {
+        const cels = linhas[i].split("|").map(c => c.trim()).filter(Boolean);
+        corpo += "<tr>" + cels.map(c => "<td>" + comNegrito(c) + "</td>").join("") + "</tr>";
+        i++;
+      }
+      html += "<div class=\"tabela-wrap\"><table class=\"tabela-mara\"><thead><tr>" + cab.map(c => "<th>" + comNegrito(c) + "</th>").join("") + "</tr></thead><tbody>" + corpo + "</tbody></table></div>";
+      continue;
+    }
+    html += comNegrito(linhas[i]) + "<br>";
+    i++;
+  }
+  return html;
+}
+// Desenha gráficos em SVG no navegador (sem biblioteca, sem custo):
+// barras, linha ou pizza, nas cores da Khaireluna Tech.
+const CORES_GRAFICO = ["#2a1445", "#5b2d8e", "#0f766e", "#b9972f", "#64748b", "#b42318", "#067647"];
+function elSVG(tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => el.setAttribute(k, v));
+  return el;
+}
+function desenharGrafico(titulo, tipo, rotulos, valores) {
+  const vals = valores.map(Number).filter(v => !isNaN(v));
+  const rot = rotulos.map(String);
+  const n = Math.min(vals.length, rot.length);
+  const wrap = document.createElement("div");
+  wrap.className = "grafico-mara";
+  const h = document.createElement("h3");
+  h.textContent = titulo || "Gráfico";
+  wrap.appendChild(h);
+  const svg = elSVG("svg", { viewBox: "0 0 560 300", role: "img", "aria-label": titulo || "Gráfico" });
+  const max = Math.max.apply(null, vals.concat([1]));
+  if (tipo === "pizza") {
+    const total = vals.slice(0, n).reduce((s, v) => s + v, 0) || 1;
+    let ang = -Math.PI / 2;
+    const cx = 140, cy = 140, r = 105;
+    for (let k = 0; k < n; k++) {
+      const parte = vals[k] / total;
+      const a2 = ang + parte * Math.PI * 2;
+      const x1 = cx + r * Math.cos(ang), y1 = cy + r * Math.sin(ang);
+      const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+      const grande = parte > 0.5 ? 1 : 0;
+      svg.appendChild(elSVG("path", { d: "M " + cx + " " + cy + " L " + x1.toFixed(1) + " " + y1.toFixed(1) + " A " + r + " " + r + " 0 " + grande + " 1 " + x2.toFixed(1) + " " + y2.toFixed(1) + " Z", fill: CORES_GRAFICO[k % CORES_GRAFICO.length], stroke: "#fff", "stroke-width": "2" }));
+      ang = a2;
+    }
+    let ly = 40;
+    for (let k = 0; k < n; k++) {
+      svg.appendChild(elSVG("rect", { x: 290, y: ly - 10, width: 12, height: 12, rx: 3, fill: CORES_GRAFICO[k % CORES_GRAFICO.length] }));
+      const t = elSVG("text", { x: 310, y: ly + 2, "font-size": "13", fill: "#0f172a" });
+      t.textContent = rot[k] + ": " + vals[k];
+      svg.appendChild(t);
+      ly += 26;
+    }
+  } else if (tipo === "linha") {
+    const W = 520, H = 230, X0 = 30, Y0 = 20;
+    const px = k => X0 + (n === 1 ? W / 2 : k * W / (n - 1));
+    const py = v => Y0 + H - (v / max) * H;
+    [0, 0.5, 1].forEach(f => {
+      svg.appendChild(elSVG("line", { x1: X0, y1: py(max * f), x2: X0 + W, y2: py(max * f), stroke: "#e4e7ec", "stroke-width": "1" }));
+    });
+    const pontos = [];
+    for (let k = 0; k < n; k++) pontos.push(px(k).toFixed(1) + "," + py(vals[k]).toFixed(1));
+    svg.appendChild(elSVG("polyline", { points: pontos.join(" "), fill: "none", stroke: "#2a1445", "stroke-width": "3", "stroke-linejoin": "round" }));
+    for (let k = 0; k < n; k++) {
+      svg.appendChild(elSVG("circle", { cx: px(k), cy: py(vals[k]), r: 5, fill: "#0f766e", stroke: "#fff", "stroke-width": "2" }));
+      const t = elSVG("text", { x: px(k), y: 285, "font-size": "12", fill: "#475467", "text-anchor": "middle" });
+      t.textContent = rot[k];
+      svg.appendChild(t);
+      const v = elSVG("text", { x: px(k), y: py(vals[k]) - 10, "font-size": "12", fill: "#0f172a", "text-anchor": "middle", "font-weight": "700" });
+      v.textContent = vals[k];
+      svg.appendChild(v);
+    }
+  } else {
+    const W = 520, H = 230, X0 = 30, Y0 = 20;
+    const larg = Math.min(64, (W / Math.max(n, 1)) * 0.6);
+    const passo = W / Math.max(n, 1);
+    for (let k = 0; k < n; k++) {
+      const alt = (vals[k] / max) * H;
+      const x = X0 + k * passo + (passo - larg) / 2;
+      svg.appendChild(elSVG("rect", { x: x.toFixed(1), y: (Y0 + H - alt).toFixed(1), width: larg.toFixed(1), height: alt.toFixed(1), rx: 6, fill: CORES_GRAFICO[k % CORES_GRAFICO.length] }));
+      const v = elSVG("text", { x: (x + larg / 2).toFixed(1), y: (Y0 + H - alt - 8).toFixed(1), "font-size": "12", fill: "#0f172a", "text-anchor": "middle", "font-weight": "700" });
+      v.textContent = vals[k];
+      svg.appendChild(v);
+      const t = elSVG("text", { x: (x + larg / 2).toFixed(1), y: 285, "font-size": "12", fill: "#475467", "text-anchor": "middle" });
+      t.textContent = rot[k].length > 14 ? rot[k].slice(0, 13) + "…" : rot[k];
+      svg.appendChild(t);
+    }
+  }
+  wrap.appendChild(svg);
+  return wrap;
+}
 function addMsg(texto, quem, guardar = true) {
   saudacao.style.display = "none";
   const d = document.createElement("div");
   d.className = "msg " + quem;
-  d.textContent = texto;
+  if (quem === "bot") d.innerHTML = renderizarMensagem(texto);
+  else d.textContent = texto;
   lista.appendChild(d);
   if (quem === "bot" && texto && !/está digitando/.test(texto)) {
     const acoes = document.createElement("div");
@@ -233,6 +350,15 @@ function executarAcao(acao) {
   if (acao.tipo === "gerar_pdf" && acao.conteudo) {
     gerarPDF(acao.titulo || "Documento da Mara", acao.conteudo);
     return "PDF gerado e baixado: " + (acao.titulo || "documento") + ".";
+  }
+  if (acao.tipo === "gerar_grafico" && Array.isArray(acao.rotulos) && Array.isArray(acao.valores) && acao.valores.length) {
+    const grafico = desenharGrafico(acao.titulo || "Gráfico", acao.tipo === "linha" || acao.tipo === "pizza" ? acao.tipo : "barras", acao.rotulos, acao.valores);
+    const d = document.createElement("div");
+    d.className = "msg bot";
+    d.appendChild(grafico);
+    lista.appendChild(d);
+    window.scrollTo(0, document.body.scrollHeight);
+    return "Gráfico pronto logo abaixo.";
   }
   if (acao.tipo === "limpar_carrinho") { salvar("khaireluna_cart", []); return "Carrinho limpo."; }
   if (acao.tipo === "ver_carrinho") {
