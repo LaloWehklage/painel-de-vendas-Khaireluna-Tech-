@@ -36,6 +36,9 @@
   .msg.user{align-self:flex-end;background:#2a1445;color:#fff;border-bottom-right-radius:4px}
   .msg.bot{align-self:flex-start;background:#fff;border:1px solid #e4e7ec;border-bottom-left-radius:4px;color:#0f172a}
   .msg.bot.digitando{color:#64748b}
+  .acoes-msg{margin-top:10px}
+  .btn-pdf{background:#fff;color:#2a1445;border:1px solid #d0d5dd;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600}
+  .btn-pdf:hover{border-color:#2a1445}
   form{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:14px 16px 18px;border-top:1px solid #e4e7ec}
   .campo{max-width:820px;margin:0 auto;display:flex;gap:10px}
   input{flex:1;background:#fff;color:#0f172a;border:1px solid #d0d5dd;border-radius:10px;padding:13px 18px;font-size:16px;outline:none}
@@ -69,6 +72,7 @@
       <button type="button">Como criar minha conta?</button>
       <button type="button">Adiciona o e-book Python no carrinho</button>
       <button type="button">Escreve um texto sobre programação para iniciantes</button>
+      <button type="button">Cria um PDF com um resumo de Python</button>
     </div>
   </div>
   <div id="mensagens"></div>
@@ -94,12 +98,91 @@ historico.forEach(m => addMsg(m.texto, m.quem, false));
 if (historico.length) saudacao.style.display = "none";
 
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(historico.slice(-30))); } catch (e) {} }
+// Gerador de PDF embutido (sem biblioteca externa, sem custo): monta um
+// PDF 1.4 com fonte Helvetica, quebra de linha e várias páginas, e baixa o
+// arquivo no navegador. Acentos em latin-1 são preservados; caracteres fora
+// dessa faixa viram "?".
+function pdfEscapar(s) { return s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+function quebrarLinhas(texto, maxCol) {
+  const linhas = [];
+  texto.split(/\n/).forEach(par => {
+    let resto = par;
+    while (resto.length > maxCol) {
+      let corte = resto.lastIndexOf(" ", maxCol);
+      if (corte < 20) corte = maxCol;
+      linhas.push(resto.slice(0, corte));
+      resto = resto.slice(corte).trimStart();
+    }
+    linhas.push(resto);
+  });
+  return linhas;
+}
+function gerarPDF(titulo, texto) {
+  const latin1 = s => String(s || "").replace(/[–—]/g, "-").replace(/[""]/g, '"').replace(/['']/g, "'").replace(/[^\x00-\xFF]/g, "?");
+  const tituloLimpo = latin1(titulo || "Documento da Mara").replace(/[^\w\sÀ-ÿ-]+/g, "").trim() || "Documento da Mara";
+  const corpo = latin1(texto).replace(/\r/g, "");
+  const linhas = quebrarLinhas(corpo, 88);
+  const POR_PAGINA = 42;
+  const paginas = [];
+  for (let i = 0; i < linhas.length; i += POR_PAGINA) paginas.push(linhas.slice(i, i + POR_PAGINA));
+  if (!paginas.length) paginas.push([""]);
+  const objetos = [];
+  const adicionar = (conteudo) => { objetos.push(conteudo); return objetos.length; };
+  const idCatalogo = adicionar(null);
+  const idPaginas = adicionar(null);
+  const idFonte = adicionar("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const idsPagina = [];
+  paginas.forEach((linhasPag, idx) => {
+    let stream = "BT /F1 16 Tf 40 782 Td (" + pdfEscapar(tituloLimpo.slice(0, 70)) + ") Tj ET\n";
+    stream += "0.7 0.7 0.7 RG 0.5 w 40 768 m 555 768 l S\n";
+    let y = 740;
+    stream += "BT /F1 11 Tf 40 " + y + " Td";
+    linhasPag.forEach(l => { stream += " (" + pdfEscapar(l) + ") Tj 0 -16 Td"; });
+    stream += " ET\n";
+    stream += "BT /F1 9 Tf 40 32 Td 0.4 0.4 0.4 rg (Mara - Khaireluna Tech  |  pagina " + (idx + 1) + " de " + paginas.length + ") Tj ET";
+    const idConteudo = adicionar("<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream");
+    const idPagina = adicionar("<< /Type /Page /Parent " + idPaginas + " 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 " + idFonte + " 0 R >> >> /Contents " + idConteudo + " 0 R >>");
+    idsPagina.push(idPagina);
+  });
+  objetos[idCatalogo - 1] = "<< /Type /Catalog /Pages " + idPaginas + " 0 R >>";
+  objetos[idPaginas - 1] = "<< /Type /Pages /Kids [" + idsPagina.map(i => i + " 0 R").join(" ") + "] /Count " + idsPagina.length + " >>";
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  objetos.forEach((obj, i) => {
+    offsets.push(pdf.length);
+    pdf += (i + 1) + " 0 obj\n" + obj + "\nendobj\n";
+  });
+  const xrefPos = pdf.length;
+  pdf += "xref\n0 " + (objetos.length + 1) + "\n0000000000 65535 f \n";
+  for (let i = 1; i <= objetos.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  pdf += "trailer\n<< /Size " + (objetos.length + 1) + " /Root " + idCatalogo + " 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+  const bytes = new Uint8Array(pdf.length);
+  for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+  const nome = tituloLimpo.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "documento";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  a.download = nome + ".pdf";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
 function addMsg(texto, quem, guardar = true) {
   saudacao.style.display = "none";
   const d = document.createElement("div");
   d.className = "msg " + quem;
   d.textContent = texto;
   lista.appendChild(d);
+  if (quem === "bot" && texto && !/está digitando/.test(texto)) {
+    const acoes = document.createElement("div");
+    acoes.className = "acoes-msg";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-pdf";
+    btn.textContent = "Baixar PDF";
+    btn.addEventListener("click", () => gerarPDF("Resposta da Mara", texto));
+    acoes.appendChild(btn);
+    d.appendChild(acoes);
+  }
   window.scrollTo(0, document.body.scrollHeight);
   if (guardar) { historico.push({ texto, quem }); salvar(); }
   return d;
@@ -146,6 +229,10 @@ function executarAcao(acao) {
   if (acao.tipo === "remover_carrinho" && p) {
     salvar("khaireluna_cart", ler("khaireluna_cart", []).filter(i => i.id !== p.id));
     return "Removi " + p.nome + " do carrinho.";
+  }
+  if (acao.tipo === "gerar_pdf" && acao.conteudo) {
+    gerarPDF(acao.titulo || "Documento da Mara", acao.conteudo);
+    return "PDF gerado e baixado: " + (acao.titulo || "documento") + ".";
   }
   if (acao.tipo === "limpar_carrinho") { salvar("khaireluna_cart", []); return "Carrinho limpo."; }
   if (acao.tipo === "ver_carrinho") {
