@@ -27,7 +27,6 @@ a{color:var(--dourado2)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--dourado);outline-offset:2px}
 h1,h2,h3{line-height:1.2;margin:.2em 0 .5em}
 h2{font-size:1.9rem;color:var(--dourado2)}
-h2::before{content:"☾ ";color:var(--verde)}
 p{margin:.4em 0 .9em}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 .skip{position:absolute;left:-999px;background:var(--dourado);color:#1a0f2e;padding:8px 12px;z-index:99}
@@ -49,7 +48,7 @@ nav.menu a:hover,nav.menu a[aria-current="true"]{background:var(--roxo3);color:#
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .conta-topo{display:flex;gap:8px;align-items:center}
 .hero{padding:56px 0 36px;text-align:center;position:relative;overflow:hidden}
-.hero .lua{font-size:64px;line-height:1}
+.hero .lua{line-height:1}
 .hero h1{font-size:clamp(2rem,6vw,3.4rem);margin:.2em 0}
 .hero h1 span{color:var(--dourado2)}
 .hero p.lead{font-size:1.15rem;color:var(--muted);max-width:720px;margin:0 auto 18px}
@@ -60,7 +59,6 @@ section{padding:44px 0}
 .card{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:20px;box-shadow:var(--sombra)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .produto{display:flex;flex-direction:column}
-.produto .icone{font-size:42px}
 .produto .categoria{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--verde)}
 .produto h3{margin:.3em 0}
 .produto .preco{font-size:1.35rem;font-weight:800;color:var(--dourado2)}
@@ -94,7 +92,7 @@ textarea{min-height:110px;resize:vertical}
 .capitulos li{padding:8px 4px;border-bottom:1px solid var(--borda)}
 .capitulos label{display:flex;gap:10px;align-items:flex-start;font-weight:400;cursor:pointer}
 .capitulos input{width:auto;margin-top:4px}
-.chat-btn{position:fixed;right:18px;bottom:18px;z-index:80;width:62px;height:62px;border-radius:50%;border:2px solid var(--dourado);background:var(--roxo3);font-size:28px;cursor:pointer;box-shadow:var(--sombra)}
+.chat-btn{position:fixed;right:18px;bottom:18px;z-index:80;width:62px;height:62px;border-radius:50%;border:2px solid var(--dourado);background:var(--roxo3);color:var(--dourado);font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--sombra)}
 .chat-painel{position:fixed;right:18px;bottom:92px;z-index:80;width:min(360px,calc(100vw - 36px));background:#1d1132;border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);overflow:hidden}
 .chat-painel header{background:var(--roxo3);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
 .chat-corpo{height:300px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}

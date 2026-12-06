@@ -2,7 +2,7 @@
 
 Loja estática em português (pt-BR), por Lalo Alex Aron Schuetzler (Lalowehklage).
 Identidade: magia + tecnologia + medieval — roxo, dourado e verde-água, lua e circuitos.
-Sem imagens externas: lua, estrelas e circuitos são CSS/SVG.
+Sem imagens externas e sem emojis: lua, estrelas e circuitos são CSS/SVG.
 
 ## Como abrir
 
@@ -43,7 +43,7 @@ Não há build, dependências nem backend.
 - **Carrinho / checkout:** alterar quantidade, remover, total. Checkout simulado com Pix:
   mostra um código Pix **fictício/placeholder** e registra o pedido como
   “Aguardando pagamento (simulação Pix)”. Nenhum pagamento real é feito.
-- **Chatbot Luna:** botão flutuante 🌙. Respostas por regras/keywords sobre produtos,
+- **Chatbot Luna:** botão flutuante "Luna". Respostas por regras/keywords sobre produtos,
   preços, mentoria, serviços, entrega, pagamento, contato e como criar conta.
 
 ## Produtos e preços — PLACEHOLDERS

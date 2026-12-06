@@ -47,7 +47,6 @@ const PRODUCTS = [
     descricao: "E-book completo com 79 páginas, 22 capítulos, 22 projetos e 176 exercícios. Aprenda Python do zero, direto no Google Colab, sem instalar nada.",
     detalhes: ["79 páginas", "22 capítulos", "22 projetos", "176 exercícios", "Acesso imediato (versão final, após integração de entrega)"],
     capitulos: CHAPTERS_PYTHON,
-    icone: "📖"
   },
   {
     id: "livro-impresso-python",
@@ -60,7 +59,6 @@ const PRODUCTS = [
     descricao: "A mesma jornada do e-book, em livro impresso. 79 páginas, 22 capítulos, 22 projetos e 176 exercícios para estudar longe da tela e anotar à mão.",
     detalhes: ["79 páginas", "22 capítulos", "22 projetos", "176 exercícios", "Envio para todo o Brasil (prazo e frete a confirmar)"],
     capitulos: CHAPTERS_PYTHON,
-    icone: "📚"
   },
   {
     id: "baralho-khaireluna",
@@ -73,7 +71,6 @@ const PRODUCTS = [
     descricao: "Baralho personalizado com o tema tecnologia e magia: 52 cartas + 2 coringas, naipes temáticos, versos com lua sobre circuitos. Para jogar, colecionar e presentear.",
     detalhes: ["54 cartas no total", "Tamanho pôquer", "Naipes: Lâminas Lunares, Corações de Cristal, Sóis de Circuito e Cajados do Éter", "2 coringas: Tecno-Mago da Lua e Eclipse"],
     capitulos: [],
-    icone: "🃏"
   },
   {
     id: "mentoria-1h",
@@ -86,7 +83,6 @@ const PRODUCTS = [
     descricao: "Uma hora com o Lalo para destravar um projeto, revisar código, planejar um site ou tirar dúvidas de Python, Colab e tecnologia.",
     detalhes: ["1 hora ao vivo", "Encontro online", "Pauta definida por você", "Resumo e próximos passos por escrito"],
     capitulos: [],
-    icone: "🌙"
   },
   {
     id: "mentoria-mensal",
@@ -99,7 +95,6 @@ const PRODUCTS = [
     descricao: "Acompanhamento por um mês: encontros semanais, revisão de projetos, plano de estudos e suporte para você evoluir com constância.",
     detalhes: ["4 encontros no mês", "Plano de estudos personalizado", "Revisão de projetos", "Suporte entre encontros"],
     capitulos: [],
-    icone: "✨"
   },
   {
     id: "servico-site",
@@ -112,7 +107,6 @@ const PRODUCTS = [
     descricao: "Site institucional, loja ou página de vendas com a identidade da sua marca. Conte o que você precisa no formulário de serviços.",
     detalhes: ["Site responsivo", "Identidade visual", "Textos e estrutura", "Prazo combinado com você"],
     capitulos: [],
-    icone: "🌐"
   },
   {
     id: "servico-programa",
@@ -125,7 +119,6 @@ const PRODUCTS = [
     descricao: "Programas, sistemas e ferramentas sob medida: automação de tarefas, painéis, planilhas inteligentes e fluxos de trabalho.",
     detalhes: ["Levantamento do problema", "Proposta com escopo e prazo", "Entregas por etapas", "Suporte após a entrega"],
     capitulos: [],
-    icone: "💻"
   },
   {
     id: "servico-automacao-iot",
@@ -138,7 +131,6 @@ const PRODUCTS = [
     descricao: "Automações, assistentes de voz e projetos com ESP32 e Home Assistant — como a Mara. Ideal para casas, estudos e pequenos projetos.",
     detalhes: ["Assistente de voz", "Automação residencial", "ESP32 e Home Assistant", "Projeto por etapas"],
     capitulos: [],
-    icone: "🤖"
   }
 ];
 

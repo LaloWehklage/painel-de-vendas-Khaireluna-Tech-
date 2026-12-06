@@ -36,7 +36,6 @@ function renderProdutos() {
   if (!lista.length) { grade.innerHTML = '<p class="card">Nenhum produto encontrado com esse filtro. Tente outra busca.</p>'; return; }
   grade.innerHTML = lista.map(p => `
     <article class="card produto">
-      <div class="icone" aria-hidden="true">${p.icone}</div>
       <span class="categoria">${esc(p.categoria)}</span>
       <h3>${esc(p.nome)}</h3>
       ${p.selo ? `<p><span class="selo">${esc(p.selo)}</span></p>` : ""}
@@ -96,7 +95,7 @@ function renderCarrinho() {
   else {
     lista.innerHTML = c.map(i => { const p = produtoPorId(i.id); if (!p) return "";
       return `<div class="item-carrinho"><div><strong>${esc(p.nome)}</strong><br><span class="muted">${formatarPreco(p.preco)} cada</span></div>
-      <div class="qtd"><button data-menos="${p.id}" aria-label="Diminuir quantidade">−</button><span>${i.qtd}</span><button data-mais="${p.id}" aria-label="Aumentar quantidade">+</button><button data-remover="${p.id}" aria-label="Remover item">✕</button></div></div>`; }).join("");
+      <div class="qtd"><button data-menos="${p.id}" aria-label="Diminuir quantidade">−</button><span>${i.qtd}</span><button data-mais="${p.id}" aria-label="Aumentar quantidade">+</button><button data-remover="${p.id}" aria-label="Remover item">x</button></div></div>`; }).join("");
   }
   document.getElementById("total-carrinho").textContent = formatarPreco(totalCarrinho());
   document.getElementById("btn-finalizar").disabled = !c.length;
