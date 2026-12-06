@@ -38,7 +38,7 @@
       <img class="mara-logo" src="assets/mara-logo.svg" alt="Logo da Mara" width="140" height="182">
       <h1>Magia e tecnologia<br><span>para aprender e criar</span></h1>
       <p class="lead">Loja da Khaireluna Tech, por Lalo Alex Aron Schuetzler. E-books, livros impressos, baralho personalizado, mentoria e serviços de tecnologia — com área do aluno (AVA) e a assistente Mara para tirar dúvidas.</p>
-      <p><a class="btn" href="#loja">Ver a loja</a> <a class="btn sec" href="#conta">Criar minha conta</a></p>
+      <p><a class="btn" href="#loja">Ver a loja</a> <a class="btn sec" href="#conta">Criar minha conta</a> <a class="btn sec" href="chat.html" target="_blank" rel="noopener">Falar com a Mara</a></p>
       <div class="chips" aria-label="Destaques">
         <span class="chip">Python no Google Colab</span><span class="chip">Baralho Khaireluna Tech</span><span class="chip">Mentoria individual</span><span class="chip">Sites e programas</span>
       </div>
@@ -196,19 +196,7 @@
   </div>
 </div>
 
-<button class="chat-btn" id="chat-btn" type="button" aria-label="Abrir assistente Mara"><img src="assets/mara-icon.svg" alt="" width="62" height="62"></button>
-<div class="chat-painel hidden" id="chat-painel" role="dialog" aria-label="Assistente Mara">
-  <header><img class="chat-avatar" src="assets/mara-icon.svg" alt="Logo da Mara" width="36" height="36"><strong>Mara — assistente Khaireluna</strong><button class="btn sec peq" id="chat-fechar" type="button">Fechar</button></header>
-  <div class="chat-corpo" id="chat-corpo">
-    <div class="msg bot">Olá! Eu sou a Mara. Pergunte sobre produtos, preços, mentoria, serviços, entrega ou como criar sua conta.</div>
-  </div>
-  <div style="padding:0 10px;display:flex;gap:6px;flex-wrap:wrap">
-    <button class="btn sec peq chat-sugestao" type="button">Qual o preço do livro Python?</button>
-    <button class="btn sec peq chat-sugestao" type="button">Como funciona a mentoria?</button>
-    <button class="btn sec peq chat-sugestao" type="button">Como criar minha conta?</button>
-  </div>
-  <form class="chat-form" id="chat-form"><label class="hidden" for="chat-input">Mensagem para a Mara</label><input id="chat-input" placeholder="Digite sua dúvida…" autocomplete="off"><button class="btn peq" type="submit">Enviar</button></form>
-</div>
+<a class="chat-btn" id="chat-btn" href="chat.html" target="_blank" rel="noopener" aria-label="Abrir assistente Mara em nova aba"><img src="assets/mara-icon.svg" alt="" width="62" height="62"></a>
 
 <script src="data.js"></script>
 <script src="app.js"></script>

@@ -265,13 +265,6 @@ function enviarServico(e) {
   e.target.reset();
 }
 
-/* ---------- Chatbot Mara ---------- */
-function toggleChat() { document.getElementById("chat-painel").classList.toggle("hidden"); }
-function addMsg(texto, quem) {
-  const corpo = document.getElementById("chat-corpo");
-  const d = document.createElement("div"); d.className = "msg " + quem; d.textContent = texto;
-  corpo.appendChild(d); corpo.scrollTop = corpo.scrollHeight;
-}
 /* ---------- IA integrada (Mara) ----------
    Se IA_CONFIG.habilitada e endpoint configurado, tenta a IA real
    pelo backend do Lalo. Se falhar ou não estiver configurada,
@@ -375,12 +368,4 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("nota-produto").addEventListener("change", renderNotas);
   document.getElementById("btn-salvar-nota").addEventListener("click", salvarNota);
   document.getElementById("form-servico").addEventListener("submit", enviarServico);
-  document.getElementById("chat-btn").addEventListener("click", toggleChat);
-  document.getElementById("chat-fechar").addEventListener("click", toggleChat);
-  document.getElementById("chat-form").addEventListener("submit", enviarChat);
-  document.querySelectorAll(".chat-sugestao").forEach(b => b.addEventListener("click", async () => {
-    addMsg(b.textContent, "user");
-    const respostaIA = await buscarRespostaIA(b.textContent);
-    addMsg(respostaIA || respostaMara(b.textContent), "bot");
-  }));
 });
