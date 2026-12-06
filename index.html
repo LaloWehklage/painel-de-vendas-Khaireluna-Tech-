@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Khaireluna Tech — loja de e-books, livros impressos, mentoria e serviços de tecnologia. Magia e tecnologia, com AVA e assistente Luna.">
+<title>Khaireluna Tech — Loja, Mentoria e Serviços</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#loja">Pular para a loja</a>
+<div class="aviso-demo" role="note">☾ Versão demonstrativa: sem backend e sem pagamento real. Contas, pedidos, progresso e anotações ficam só neste navegador (localStorage).</div>
+
+<header class="topo">
+  <div class="topo-in">
+    <a class="logo" href="#inicio" aria-label="Khaireluna Tech — Início">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#d4af37"/><circle cx="26" cy="16" r="12" fill="#2a1445"/><circle cx="12" cy="10" r="1.5" fill="#fff"/><circle cx="30" cy="28" r="1.2" fill="#2dd4bf"/></svg>
+      <span>Khaireluna Tech<small>Magia • Tecnologia • Medieval</small></span>
+    </a>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="#inicio">Início</a>
+      <a href="#loja">Loja</a>
+      <a href="#mentoria">Mentoria</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#contato">Contato</a>
+      <a href="#conta">Minha conta / AVA</a>
+    </nav>
+    <div class="conta-topo">
+      <button class="btn sec peq" id="btn-carrinho" type="button" aria-label="Abrir carrinho">🛒 Carrinho (<span id="cart-count">0</span>)</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="wrap">
+      <div class="lua" aria-hidden="true">🌙</div>
+      <h1>Magia e tecnologia<br><span>para aprender e criar</span></h1>
+      <p class="lead">Loja da Khaireluna Tech, por Lalo Alex Aron Schuetzler. E-books, livros impressos, baralho personalizado, mentoria e serviços de tecnologia — com área do aluno (AVA) e a assistente Luna para tirar dúvidas.</p>
+      <p><a class="btn" href="#loja">Ver a loja</a> <a class="btn sec" href="#conta">Criar minha conta</a></p>
+      <div class="chips" aria-label="Destaques">
+        <span class="chip">📖 Python no Google Colab</span><span class="chip">🃏 Baralho Khaireluna Tech</span><span class="chip">🌙 Mentoria individual</span><span class="chip">💻 Sites e programas</span>
+      </div>
+      <svg class="circuito" viewBox="0 0 760 60" aria-hidden="true"><g stroke="#2dd4bf" stroke-width="2" fill="none" opacity=".7"><path d="M10 30 H200 L230 10 H360 M360 30 H520 L550 50 H700 M120 30 V50 M420 30 V10"/><circle cx="10" cy="30" r="5" fill="#d4af37"/><circle cx="230" cy="10" r="5" fill="#2dd4bf"/><circle cx="550" cy="50" r="5" fill="#d4af37"/><circle cx="700" cy="50" r="5" fill="#2dd4bf"/></g></svg>
+    </div>
+  </section>
+
+  <section id="loja">
+    <div class="wrap">
+      <h2>Loja</h2>
+      <p class="muted">Preços iniciais (placeholders) — podem ser ajustados em <code>data.js</code>. Serviços são sob consulta.</p>
+      <label for="busca-produto">Buscar produto</label>
+      <input class="busca" id="busca-produto" type="search" placeholder="Ex.: Python, baralho, mentoria…">
+      <div class="filtros" role="group" aria-label="Filtrar produtos">
+        <button class="filtro" type="button" data-filtro="Todos" aria-pressed="true">Todos</button>
+        <button class="filtro" type="button" data-filtro="E-books" aria-pressed="false">E-books</button>
+        <button class="filtro" type="button" data-filtro="Livros impressos" aria-pressed="false">Livros impressos</button>
+        <button class="filtro" type="button" data-filtro="Mentoria" aria-pressed="false">Mentoria</button>
+        <button class="filtro" type="button" data-filtro="Físico" aria-pressed="false">Físico</button>
+        <button class="filtro" type="button" data-filtro="Serviços" aria-pressed="false">Serviços</button>
+      </div>
+      <div id="detalhe-produto" class="card hidden" aria-live="polite"></div>
+      <div class="grid" id="grade-produtos" aria-live="polite"></div>
+      <div id="confirmacao-pedido" class="card hidden" style="margin-top:16px" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="mentoria">
+    <div class="wrap">
+      <h2>Mentoria</h2>
+      <div class="grid duas">
+        <article class="card"><h3>🌙 Mentoria individual — 1 hora</h3><p>Destrave um projeto, revise código ou planeje um site com o Lalo, em um encontro online com pauta definida por você.</p><p><strong>Valor inicial: R$ 149,90</strong> (placeholder).</p><p><a class="btn" href="#loja">Adicionar na Loja</a></p></article>
+        <article class="card"><h3>✨ Mentoria mensal — acompanhamento</h3><p>Quatro encontros no mês, plano de estudos, revisão de projetos e suporte entre encontros.</p><p><strong>Valor inicial: R$ 397,00/mês</strong> (placeholder).</p><p><a class="btn" href="#loja">Adicionar na Loja</a></p></article>
+      </div>
+      <p class="muted">Como funciona: 1) escolha a mentoria na Loja; 2) finalize o pedido (simulação Pix); 3) o Lalo entra em contato pelo e-mail informado para agendar.</p>
+    </div>
+  </section>
+
+  <section id="servicos">
+    <div class="wrap">
+      <h2>Serviços</h2>
+      <p>Prestação de serviços na área da tecnologia: sites, programas e automações. Conte seu projeto no formulário abaixo.</p>
+      <div class="grid">
+        <article class="card"><h3>🌐 Sites</h3><p>Site institucional, loja ou página de vendas, responsivo e com a sua identidade.</p></article>
+        <article class="card"><h3>💻 Programas e sistemas</h3><p>Programas sob medida, painéis e automação de tarefas e fluxos de trabalho.</p></article>
+        <article class="card"><h3>🤖 Automação e voz / IoT</h3><p>Assistentes de voz, automação residencial e projetos com ESP32 e Home Assistant.</p></article>
+      </div>
+      <article class="card" style="margin-top:16px">
+        <h3>Solicitar orçamento</h3>
+        <form id="form-servico">
+          <label for="serv-nome">Seu nome</label><input id="serv-nome" required autocomplete="name">
+          <label for="serv-email">Seu e-mail</label><input id="serv-email" type="email" required autocomplete="email">
+          <label for="serv-tipo">Tipo de serviço</label>
+          <select id="serv-tipo"><option>Criação de site</option><option>Programa / sistema sob medida</option><option>Automação</option><option>Assistente de voz / IoT</option><option>Outro</option></select>
+          <label for="serv-desc">Descrição do projeto</label><textarea id="serv-desc" required placeholder="O que você precisa? Ex.: um site para minha loja, com catálogo e contato…"></textarea>
+          <label for="serv-prazo">Prazo desejado (opcional)</label><input id="serv-prazo" type="date">
+          <p class="erro" id="serv-erro" role="alert"></p>
+          <button class="btn" type="submit">Salvar solicitação</button>
+          <p class="muted pequeno">A solicitação fica salva neste navegador. Depois de salvar, aparece um resumo com um botão para enviar por e-mail.</p>
+        </form>
+        <div id="resumo-servico" class="hidden" aria-live="polite"></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="contato">
+    <div class="wrap">
+      <h2>Contato</h2>
+      <div class="card">
+        <p><strong>E-mail:</strong> <a href="mailto:lalowehklage@gmail.com">lalowehklage@gmail.com</a></p>
+        <p class="muted">Para dúvidas rápidas, fale também com a Luna, a assistente flutuante no canto inferior direito. Para orçamentos, use o formulário de Serviços — ele gera um resumo pronto para enviar por e-mail.</p>
+        <p class="muted pequeno">Não há WhatsApp ou telefone publicados neste site.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="conta">
+    <div class="wrap">
+      <h2>Minha conta / AVA</h2>
+      <p id="saudacao-usuario" class="muted">Crie sua conta ou entre para acessar o AVA.</p>
+      <div id="area-login" class="grid duas">
+        <article class="card">
+          <h3>Criar conta</h3>
+          <form id="form-cadastro">
+            <label for="reg-nome">Nome</label><input id="reg-nome" required autocomplete="name">
+            <label for="reg-email">E-mail</label><input id="reg-email" type="email" required autocomplete="email">
+            <label for="reg-senha">Senha (mín. 4 caracteres)</label><input id="reg-senha" type="password" required minlength="4" autocomplete="new-password">
+            <p class="erro" id="reg-erro" role="alert"></p>
+            <button class="btn" type="submit">Criar conta</button>
+          </form>
+          <p class="muted pequeno">Conta de demonstração: os dados ficam só neste navegador (localStorage). Não há backend nem recuperação de senha.</p>
+        </article>
+        <article class="card">
+          <h3>Entrar</h3>
+          <form id="form-login">
+            <label for="login-email">E-mail</label><input id="login-email" type="email" required autocomplete="email">
+            <label for="login-senha">Senha</label><input id="login-senha" type="password" required autocomplete="current-password">
+            <p class="erro" id="login-erro" role="alert"></p>
+            <button class="btn teal" type="submit">Entrar</button>
+          </form>
+        </article>
+      </div>
+      <div id="area-logada" class="card hidden">
+        <p><strong>Conta:</strong> <span id="nome-conta"></span> — <span id="email-conta"></span></p>
+        <button class="btn sec peq" id="btn-sair" type="button">Sair da conta</button>
+      </div>
+
+      <div id="ava" class="hidden" style="margin-top:18px">
+        <h3>☾ Meu AVA — progresso, anotações e pedidos</h3>
+        <div id="lista-progresso" class="grid"></div>
+        <article class="card" style="margin-top:16px">
+          <h3>📝 Minhas anotações</h3>
+          <label for="nota-produto">Produto / livro</label><select id="nota-produto"></select>
+          <label for="nota-texto">Anotação</label><textarea id="nota-texto" placeholder="Escreva sua anotação aqui…"></textarea>
+          <p><button class="btn" id="btn-salvar-nota" type="button">Salvar anotação</button></p>
+          <p class="muted pequeno">Anotações salvas por produto, só neste navegador.</p>
+        </article>
+        <h3 style="margin-top:18px">🧾 Meus pedidos</h3>
+        <div id="lista-pedidos" class="grid"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Khaireluna Tech</strong> — por Lalo Alex Aron Schuetzler (Lalowehklage). Magia e tecnologia.</p>
+    <p>Contato: <a href="mailto:lalowehklage@gmail.com">lalowehklage@gmail.com</a></p>
+    <p class="pequeno">Site estático de demonstração. Preços e links de pagamento são placeholders — ajuste em <code>data.js</code>. Pagamento real e backend de contas ainda não integrados.</p>
+  </div>
+</footer>
+
+<aside class="carrinho hidden" id="carrinho" aria-label="Carrinho de compras">
+  <h2>🛒 Seu carrinho</h2>
+  <div id="itens-carrinho"></div>
+  <p class="total"><span>Total</span><span id="total-carrinho">R$ 0,00</span></p>
+  <p><button class="btn" id="btn-finalizar" type="button">Finalizar compra (Pix — simulação)</button>
+  <button class="btn sec" id="fechar-carrinho" type="button">Continuar comprando</button></p>
+  <p class="muted pequeno">Checkout simulado: nenhum pagamento real é feito.</p>
+</aside>
+
+<div class="modal-fundo hidden" id="modal-checkout" role="dialog" aria-modal="true" aria-labelledby="titulo-checkout">
+  <div class="modal">
+    <h2 id="titulo-checkout">Finalizar compra — Pix (simulação)</h2>
+    <ul id="resumo-pedido"></ul>
+    <p><strong>Total: <span id="pix-total"></span></strong></p>
+    <div class="pix-box">PIX SIMULADO — PLACEHOLDER<br>00020126580014BR.GOV.BCB.PIX0136placeholder-khaireluna-tech-0000000000000000000000000520400005303986544050.00<br><span class="muted">Este código é fictício. O pagamento real ainda não está integrado.</span></div>
+    <label for="checkout-nome">Nome</label><input id="checkout-nome" autocomplete="name">
+    <label for="checkout-email">E-mail</label><input id="checkout-email" type="email" autocomplete="email">
+    <p class="erro" id="checkout-erro" role="alert"></p>
+    <p><button class="btn" id="btn-confirmar-pedido" type="button">Confirmar pedido (simulação)</button>
+    <button class="btn sec" id="fechar-checkout" type="button">Voltar</button></p>
+  </div>
+</div>
+
+<button class="chat-btn" id="chat-btn" type="button" aria-label="Abrir assistente Luna">🌙</button>
+<div class="chat-painel hidden" id="chat-painel" role="dialog" aria-label="Assistente Luna">
+  <header><strong>🌙 Luna — assistente Khaireluna</strong><button class="btn sec peq" id="chat-fechar" type="button">Fechar</button></header>
+  <div class="chat-corpo" id="chat-corpo">
+    <div class="msg bot">Olá! Eu sou a Luna. Pergunte sobre produtos, preços, mentoria, serviços, entrega ou como criar sua conta.</div>
+  </div>
+  <div style="padding:0 10px;display:flex;gap:6px;flex-wrap:wrap">
+    <button class="btn sec peq chat-sugestao" type="button">Qual o preço do livro Python?</button>
+    <button class="btn sec peq chat-sugestao" type="button">Como funciona a mentoria?</button>
+    <button class="btn sec peq chat-sugestao" type="button">Como criar minha conta?</button>
+  </div>
+  <form class="chat-form" id="chat-form"><label class="hidden" for="chat-input">Mensagem para a Luna</label><input id="chat-input" placeholder="Digite sua dúvida…" autocomplete="off"><button class="btn peq" type="submit">Enviar</button></form>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
