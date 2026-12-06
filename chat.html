@@ -352,7 +352,8 @@ function executarAcao(acao) {
     return "PDF gerado e baixado: " + (acao.titulo || "documento") + ".";
   }
   if (acao.tipo === "gerar_grafico" && Array.isArray(acao.rotulos) && Array.isArray(acao.valores) && acao.valores.length) {
-    const grafico = desenharGrafico(acao.titulo || "Gráfico", acao.tipo === "linha" || acao.tipo === "pizza" ? acao.tipo : "barras", acao.rotulos, acao.valores);
+    const tipoGrafico = acao.tipo_grafico === "linha" || acao.tipo_grafico === "pizza" ? acao.tipo_grafico : "barras";
+    const grafico = desenharGrafico(acao.titulo || "Gráfico", tipoGrafico, acao.rotulos, acao.valores);
     const d = document.createElement("div");
     d.className = "msg bot";
     d.appendChild(grafico);
