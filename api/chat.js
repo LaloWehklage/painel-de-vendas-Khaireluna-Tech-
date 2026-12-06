@@ -3,7 +3,7 @@
 // configure a variável de ambiente GEMINI_API_KEY com a chave gratuita
 // criada no Google AI Studio. NUNCA coloque a chave neste arquivo:
 // o repositório é público.
-// Opcional: GEMINI_MODEL (padrão: gemini-2.0-flash, modelo Flash com
+// Opcional: GEMINI_MODEL (padrão: gemini-2.5-flash, modelo Flash com
 // plano gratuito — confira o plano gratuito atual no AI Studio).
 // Recebe { mensagem, historico } e devolve { resposta: "..." }.
 
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     res.status(503).json({ erro: "Backend sem chave configurada." });
     return;
   }
-  const modelo = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+  const modelo = process.env.GEMINI_MODEL || "gemini-2.5-flash";
   try {
     const r = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelo) + ":generateContent",
@@ -50,6 +50,7 @@ export default async function handler(req, res) {
       }
     );
     if (!r.ok) {
+      console.error("Gemini erro", r.status, await r.text().catch(() => ""));
       res.status(502).json({ erro: "Gemini respondeu com erro." });
       return;
     }
