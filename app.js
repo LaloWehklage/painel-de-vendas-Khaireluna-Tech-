@@ -328,6 +328,7 @@ async function enviarChat(e) {
 
 /* ---------- Inicialização ---------- */
 document.addEventListener("DOMContentLoaded", () => {
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
   renderProdutos(); renderCarrinho(); atualizarAuthUI();
   document.querySelectorAll(".filtro").forEach(b => b.addEventListener("click", () => definirFiltro(b.dataset.filtro, b)));
   const busca = document.getElementById("busca-produto");

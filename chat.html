@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mara — Assistente Khaireluna Tech</title>
 <link rel="icon" type="image/svg+xml" href="assets/mara-icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a0b2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mara">
+<link rel="apple-touch-icon" href="assets/mara-icon-192.png">
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#1a0b2e;color:#f5f0fa;min-height:100vh;display:flex;flex-direction:column}
@@ -43,6 +49,7 @@
   <img src="assets/mara-icon.svg" alt="Logo da Mara">
   <div><strong>Mara</strong><br><span>Assistente da Khaireluna Tech</span></div>
   <div class="spacer"></div>
+  <button class="btn sec" id="instalar" type="button" style="display:none">Instalar app</button>
   <button class="btn sec" id="nova" type="button">Nova conversa</button>
   <a class="btn" href="index.html">Voltar à loja</a>
 </header>
@@ -241,6 +248,15 @@ document.getElementById("nova").addEventListener("click", () => {
   input.focus();
 });
 input.focus();
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
+let promptInstalar = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); promptInstalar = e; document.getElementById("instalar").style.display = ""; });
+document.getElementById("instalar").addEventListener("click", async () => {
+  if (!promptInstalar) return;
+  promptInstalar.prompt();
+  promptInstalar = null;
+  document.getElementById("instalar").style.display = "none";
+});
 </script>
 </body>
 </html>
