@@ -13,34 +13,36 @@
 <link rel="apple-touch-icon" href="assets/mara-icon-192.png">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#1a0b2e;color:#f5f0fa;min-height:100vh;display:flex;flex-direction:column}
-  header{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #3a2360;background:#241243}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f4f5f7;color:#0f172a;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #e4e7ec;background:#fff}
   header img{width:36px;height:36px;border-radius:10px}
-  header strong{font-size:17px}
-  header span{color:#b9a8d6;font-size:13px}
+  header strong{font-size:17px;color:#101828}
+  header span{color:#64748b;font-size:13px}
   header .spacer{flex:1}
-  .btn{background:#d4af37;color:#241243;border:0;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:14px}
-  .btn.sec{background:transparent;color:#f5f0fa;border:1px solid #7b4bc4}
+  .btn{background:#2a1445;color:#fff;border:1px solid #2a1445;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:14px;text-decoration:none}
+  .btn:hover{background:#5b2d8e;border-color:#5b2d8e}
+  .btn.sec{background:#fff;color:#2a1445;border:1px solid #d0d5dd}
+  .btn.sec:hover{border-color:#2a1445;background:#f9fafb}
   main{flex:1;display:flex;flex-direction:column;max-width:820px;width:100%;margin:0 auto;padding:20px 16px 120px}
   .saudacao{text-align:center;margin:auto 0;padding:40px 0}
   .saudacao img{width:110px;height:auto;border-radius:20px}
-  .saudacao h1{font-size:26px;line-height:1.35;margin:18px 0 8px;font-weight:600}
-  .saudacao p{color:#b9a8d6;margin:0}
+  .saudacao h1{font-size:26px;line-height:1.35;margin:18px 0 8px;font-weight:700;letter-spacing:-.02em;color:#101828}
+  .saudacao p{color:#475467;margin:0}
   .sugestoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
-  .sugestoes button{background:#2a1445;color:#f5f0fa;border:1px solid #7b4bc4;border-radius:999px;padding:9px 15px;cursor:pointer;font-size:14px}
-  .sugestoes button:hover{border-color:#d4af37}
+  .sugestoes button{background:#fff;color:#344054;border:1px solid #d0d5dd;border-radius:999px;padding:9px 15px;cursor:pointer;font-size:14px;font-weight:500}
+  .sugestoes button:hover{border-color:#2a1445;color:#2a1445}
   #mensagens{display:flex;flex-direction:column;gap:16px}
   .msg{max-width:85%;padding:12px 16px;border-radius:16px;line-height:1.55;white-space:pre-wrap}
-  .msg.user{align-self:flex-end;background:#d4af37;color:#241243;border-bottom-right-radius:4px}
-  .msg.bot{align-self:flex-start;background:#2a1445;border:1px solid #3a2360;border-bottom-left-radius:4px}
-  .msg.bot.digitando{color:#b9a8d6}
-  form{position:fixed;left:0;right:0;bottom:0;background:#1a0b2e;padding:14px 16px 18px;border-top:1px solid #3a2360}
+  .msg.user{align-self:flex-end;background:#2a1445;color:#fff;border-bottom-right-radius:4px}
+  .msg.bot{align-self:flex-start;background:#fff;border:1px solid #e4e7ec;border-bottom-left-radius:4px;color:#0f172a}
+  .msg.bot.digitando{color:#64748b}
+  form{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:14px 16px 18px;border-top:1px solid #e4e7ec}
   .campo{max-width:820px;margin:0 auto;display:flex;gap:10px}
-  input{flex:1;background:#2a1445;color:#f5f0fa;border:1px solid #7b4bc4;border-radius:999px;padding:13px 18px;font-size:16px;outline:none}
-  input:focus{border-color:#d4af37}
+  input{flex:1;background:#fff;color:#0f172a;border:1px solid #d0d5dd;border-radius:10px;padding:13px 18px;font-size:16px;outline:none}
+  input:focus{border-color:#2a1445;box-shadow:0 0 0 4px rgba(42,20,69,.12)}
   form .btn{padding:13px 22px}
-  .rodape{text-align:center;color:#8a76a8;font-size:12px;margin-top:10px}
-  a{color:#d4af37}
+  .rodape{text-align:center;color:#64748b;font-size:12px;margin-top:10px}
+  a{color:#5b2d8e}
 </style>
 <script src="data.js"></script>
 </head>
