@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Logo da Mara">
+  <rect width="200" height="200" rx="44" fill="#2a1445"/>
+  <g fill="none" stroke="#7b4bc4" stroke-width="4" stroke-linecap="round">
+    <path d="M40 150 V110 L60 90 V60"/>
+    <path d="M160 150 V110 L140 90 V60"/>
+    <path d="M60 170 V140 L80 120"/>
+    <path d="M140 170 V140 L120 120"/>
+  </g>
+  <g fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round">
+    <path d="M70 170 V150 L90 130"/>
+    <path d="M130 170 V150 L110 130"/>
+    <path d="M100 185 V160"/>
+  </g>
+  <g fill="#2dd4bf">
+    <circle cx="60" cy="60" r="6"/><circle cx="140" cy="60" r="6"/>
+    <circle cx="70" cy="170" r="6"/><circle cx="130" cy="170" r="6"/><circle cx="100" cy="185" r="6"/>
+  </g>
+  <path d="M128 22 A62 62 0 1 0 128 148 A48 48 0 1 1 128 22 Z" fill="#d4af37"/>
+  <circle cx="86" cy="62" r="3" fill="#fff8d6"/>
+  <circle cx="104" cy="42" r="2" fill="#fff8d6"/>
+</svg>

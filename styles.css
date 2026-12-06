@@ -103,3 +103,9 @@ textarea{min-height:110px;resize:vertical}
 .chat-form input{flex:1}
 footer{border-top:1px solid var(--borda);padding:28px 0 40px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dourado);color:#241300;font-weight:700;padding:10px 16px;border-radius:999px;z-index:90;box-shadow:var(--sombra)}
+
+.mara-logo{width:140px;height:auto;border-radius:16px;display:block;margin:0 auto 12px}
+.chat-btn{padding:0;overflow:hidden}
+.chat-btn img{width:100%;height:100%;display:block;border-radius:50%}
+.chat-painel header{display:flex;align-items:center;gap:8px}
+.chat-avatar{width:36px;height:36px;border-radius:10px}

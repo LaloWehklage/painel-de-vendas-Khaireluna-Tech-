@@ -24,6 +24,9 @@ Não há build, dependências nem backend.
 - `data.js` — **todos os produtos, preços e capítulos editáveis aqui**.
 - `app.js` — carrinho, contas, AVA, serviços e chatbot (só localStorage).
 - `api/chat.js` — backend gratuito da Mara (Gemini, plano gratuito), para deploy na Vercel.
+- `assets/mara-logo.svg` — logo completa da Mara (lua dourada + circuitos, com o nome MARA).
+- `assets/mara-icon.svg` — ícone da Mara, usado no botão do chat, no cabeçalho do chat e como favicon.
+- `assets/mara-logo.png` e `assets/mara-icon.webp` — versões em imagem da logo, geradas para download (não entram no deploy por serem binárias).
 - `README.md` — este arquivo.
 
 ## O que cada seção faz

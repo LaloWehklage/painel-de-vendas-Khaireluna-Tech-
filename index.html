@@ -6,6 +6,7 @@
 <meta name="description" content="Khaireluna Tech — loja de e-books, livros impressos, mentoria e serviços de tecnologia. Magia e tecnologia, com AVA e assistente Mara.">
 <title>Khaireluna Tech — Loja, Mentoria e Serviços</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/svg+xml" href="assets/mara-icon.svg">
 </head>
 <body>
 <a class="skip" href="#loja">Pular para a loja</a>
@@ -34,7 +35,7 @@
 <main>
   <section class="hero" id="inicio">
     <div class="wrap">
-      <div class="lua" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64"><path d="M42 6a26 26 0 1 0 16 47A21 21 0 0 1 42 6z" fill="#d4af37"/></svg></div>
+      <img class="mara-logo" src="assets/mara-logo.svg" alt="Logo da Mara" width="140" height="182">
       <h1>Magia e tecnologia<br><span>para aprender e criar</span></h1>
       <p class="lead">Loja da Khaireluna Tech, por Lalo Alex Aron Schuetzler. E-books, livros impressos, baralho personalizado, mentoria e serviços de tecnologia — com área do aluno (AVA) e a assistente Mara para tirar dúvidas.</p>
       <p><a class="btn" href="#loja">Ver a loja</a> <a class="btn sec" href="#conta">Criar minha conta</a></p>
@@ -195,9 +196,9 @@
   </div>
 </div>
 
-<button class="chat-btn" id="chat-btn" type="button" aria-label="Abrir assistente Mara">Mara</button>
+<button class="chat-btn" id="chat-btn" type="button" aria-label="Abrir assistente Mara"><img src="assets/mara-icon.svg" alt="" width="62" height="62"></button>
 <div class="chat-painel hidden" id="chat-painel" role="dialog" aria-label="Assistente Mara">
-  <header><strong>Mara — assistente Khaireluna</strong><button class="btn sec peq" id="chat-fechar" type="button">Fechar</button></header>
+  <header><img class="chat-avatar" src="assets/mara-icon.svg" alt="Logo da Mara" width="36" height="36"><strong>Mara — assistente Khaireluna</strong><button class="btn sec peq" id="chat-fechar" type="button">Fechar</button></header>
   <div class="chat-corpo" id="chat-corpo">
     <div class="msg bot">Olá! Eu sou a Mara. Pergunte sobre produtos, preços, mentoria, serviços, entrega ou como criar sua conta.</div>
   </div>
