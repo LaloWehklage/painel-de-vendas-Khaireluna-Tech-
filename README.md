@@ -31,6 +31,7 @@ Não há build, dependências nem backend.
 - **Loja:** busca + filtros (Todos, E-books, Livros impressos, Mentoria, Físico, Serviços),
   detalhes de cada produto, adicionar ao carrinho.
 - **Mentoria:** mentoria individual de 1h e mentoria mensal, com explicação de como funciona.
+- **Em breve:** e-books de JavaScript, HTML e CSS, Criação Web, Jogos no ensino de programação e IA — com selo “Em breve”, sem preço e sem botão de compra; o botão “Quero ser avisado” registra o interesse neste navegador.
 - **Serviços:** sites, programas/sistemas e automação/voz/IoT, mais formulário de orçamento
   (tipo, descrição, prazo). A solicitação é salva localmente e gera um resumo com botão
   `mailto:` para `lalowehklage@gmail.com`.

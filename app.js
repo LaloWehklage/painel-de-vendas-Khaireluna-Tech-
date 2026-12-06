@@ -28,7 +28,7 @@ function renderProdutos() {
   const grade = document.getElementById("grade-produtos");
   if (!grade) return;
   const lista = PRODUCTS.filter(p => {
-    const okFiltro = filtroAtual === "Todos" || p.categoria === filtroAtual;
+    const okFiltro = filtroAtual === "Todos" || p.categoria === filtroAtual || (filtroAtual === "Em breve" && p.emBreve);
     const q = buscaAtual.trim().toLowerCase();
     const okBusca = !q || (p.nome + " " + p.descricao).toLowerCase().includes(q);
     return okFiltro && okBusca;
@@ -41,9 +41,11 @@ function renderProdutos() {
       ${p.selo ? `<p><span class="selo">${esc(p.selo)}</span></p>` : ""}
       <p class="muted">${esc(p.descricao)}</p>
       <ul>${p.detalhes.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
-      <p class="preco">${formatarPreco(p.preco)}${p.precoAntigo ? `<span class="preco-antigo">${formatarPreco(p.precoAntigo)}</span>` : ""}</p>
+      <p class="preco">${p.emBreve ? "Em breve — preço a definir" : formatarPreco(p.preco)}${p.precoAntigo ? `<span class="preco-antigo">${formatarPreco(p.precoAntigo)}</span>` : ""}</p>
       <div class="acoes">
-        ${p.tipo === "servico"
+        ${p.emBreve
+          ? `<button class="btn" data-aviso="${p.id}">Quero ser avisado</button>`
+          : p.tipo === "servico"
           ? `<button class="btn" data-orcamento="${p.id}">Solicitar orçamento</button>`
           : `<button class="btn" data-add="${p.id}">Adicionar ao carrinho</button>`}
         <button class="btn sec peq" data-detalhe="${p.id}">Ver detalhes</button>
@@ -61,9 +63,9 @@ function mostrarDetalhe(id) {
   box.classList.remove("hidden");
   box.innerHTML = `<h3>${esc(p.nome)}</h3><p>${esc(p.descricao)}</p>
     <ul>${p.detalhes.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
-    <p><strong>Preço (placeholder):</strong> ${formatarPreco(p.preco)}</p>
+    <p><strong>Preço:</strong> ${p.emBreve ? "Em breve — preço a definir" : formatarPreco(p.preco) + " (placeholder)"}</p>
     ${p.capitulos && p.capitulos.length ? `<p><strong>Conteúdo:</strong> ${p.capitulos.length} capítulos. O progresso pode ser acompanhado no AVA, depois de criar a conta.</p>` : ""}
-    <p>${p.tipo === "servico" ? "Este é um serviço sob consulta. Use o formulário de serviços para pedir um orçamento." : "Para comprar, adicione ao carrinho e finalize com Pix (simulação)."}</p>
+    <p>${p.emBreve ? "Este e-book ainda está em preparação. Clique em “Quero ser avisado” na Loja para registrar seu interesse." : p.tipo === "servico" ? "Este é um serviço sob consulta. Use o formulário de serviços para pedir um orçamento." : "Para comprar, adicione ao carrinho e finalize com Pix (simulação)."}</p>
     <button class="btn sec peq" id="fechar-detalhe">Fechar detalhes</button>`;
   document.getElementById("fechar-detalhe").addEventListener("click", () => box.classList.add("hidden"));
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -76,6 +78,13 @@ function addCarrinho(id) {
   const c = getCarrinho(); const item = c.find(i => i.id === id);
   if (item) item.qtd += 1; else c.push({ id, qtd: 1 });
   setCarrinho(c); toast("Adicionado ao carrinho.");
+}
+function registrarAviso(id) {
+  const p = produtoPorId(id); if (!p) return;
+  const lista = ler("khaireluna_interesses", []);
+  if (!lista.find(x => x.id === id)) lista.push({ id, nome: p.nome, data: new Date().toISOString() });
+  salvar("khaireluna_interesses", lista);
+  toast("Interesse registrado! Avisaremos quando " + p.nome + " for lançado.");
 }
 function mudarQtd(id, delta) {
   let c = getCarrinho(); const item = c.find(i => i.id === id); if (!item) return;
@@ -272,6 +281,12 @@ function respostaLuna(q) {
     if (t.includes("mentoria")) return preco("mentoria-1h") + " Mentoria mensal: " + formatarPreco(produtoPorId("mentoria-mensal").preco) + ".";
     return "Preços iniciais (placeholders): " + preco("ebook-python") + " | " + preco("baralho-khaireluna") + " | " + preco("mentoria-1h") + ". Serviços são sob consulta.";
   }
+  if (/em breve|lançamento|lançamentos|novos livros|novos ebooks|novos e-books/.test(t)) return "Em breve: JavaScript, HTML e CSS, Criação Web, Jogos no ensino de programação e IA. Na Loja, clique em “Quero ser avisado” no e-book que você quer.";
+  if (/javascript|java script/.test(t)) return "O e-book de JavaScript está em breve: lógica, DOM, eventos e projetos práticos para a web. Clique em “Quero ser avisado” na Loja.";
+  if (/html|css/.test(t)) return "O e-book de HTML e CSS está em breve: estrutura, estilo, responsividade e páginas bonitas do zero. Clique em “Quero ser avisado” na Loja.";
+  if (/criação web|criacao web|criar site|criar um site/.test(t)) return "O e-book de Criação Web está em breve: do primeiro site à publicação, com HTML, CSS e JavaScript juntos. Clique em “Quero ser avisado” na Loja.";
+  if (/jogos|jogo/.test(t)) return "O e-book Jogos no ensino de programação está em breve: aprenda programando jogos, com lógica, desafios e projetos. Clique em “Quero ser avisado” na Loja.";
+  if (/\bia\b|inteligência artificial|inteligencia artificial/.test(t)) return "O e-book de IA na programação está em breve: como usar Inteligência Artificial para aprender, criar e acelerar projetos. Clique em “Quero ser avisado” na Loja.";
   if (/python|colab|livro|e-book|ebook/.test(t)) return "O livro “Python no Google Colab” tem 79 páginas, 22 capítulos, 22 projetos e 176 exercícios. Tem versão e-book e versão impressa na Loja.";
   if (/baralho|carta/.test(t)) return preco("baralho-khaireluna") + " São 52 cartas + 2 coringas, com tema tecnologia e magia, em tamanho pôquer.";
   if (/mentoria/.test(t)) return "Tem mentoria individual de 1 hora (" + formatarPreco(produtoPorId("mentoria-1h").preco) + ") e mentoria mensal (" + formatarPreco(produtoPorId("mentoria-mensal").preco) + "). Veja a seção Mentoria e adicione ao carrinho, ou pergunte aqui.";
@@ -300,6 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (busca) busca.addEventListener("input", () => { buscaAtual = busca.value; renderProdutos(); });
 
   document.getElementById("grade-produtos").addEventListener("click", (e) => {
+    const aviso = e.target.closest("[data-aviso]"); if (aviso) { registrarAviso(aviso.dataset.aviso); return; }
     const add = e.target.closest("[data-add]"); if (add) { addCarrinho(add.dataset.add); return; }
     const det = e.target.closest("[data-detalhe]"); if (det) { mostrarDetalhe(det.dataset.detalhe); return; }
     const orc = e.target.closest("[data-orcamento]"); if (orc) {
