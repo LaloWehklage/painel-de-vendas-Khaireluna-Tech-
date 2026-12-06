@@ -272,6 +272,29 @@ function addMsg(texto, quem) {
   const d = document.createElement("div"); d.className = "msg " + quem; d.textContent = texto;
   corpo.appendChild(d); corpo.scrollTop = corpo.scrollHeight;
 }
+/* ---------- IA integrada (Luna) ----------
+   Se IA_CONFIG.habilitada e endpoint configurado, tenta a IA real
+   pelo backend do Lalo. Se falhar ou não estiver configurada,
+   volta para as respostas por regras abaixo. A chave de API
+   nunca vai para o navegador: ela fica só no backend. */
+async function buscarRespostaIA(pergunta) {
+  try {
+    if (!IA_CONFIG || !IA_CONFIG.habilitada || !IA_CONFIG.endpoint) return null;
+    const controle = new AbortController();
+    const tempo = setTimeout(() => controle.abort(), 20000);
+    const res = await fetch(IA_CONFIG.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensagem: pergunta, historico: [] }),
+      signal: controle.signal
+    });
+    clearTimeout(tempo);
+    if (!res.ok) return null;
+    const dados = await res.json();
+    const r = dados.resposta || dados.answer || dados.texto || dados.text;
+    return typeof r === "string" && r.trim() ? r.trim() : null;
+  } catch (e) { return null; }
+}
 function respostaLuna(q) {
   const t = q.toLowerCase();
   const preco = (id) => { const p = produtoPorId(id); return p ? `${p.nome}: ${formatarPreco(p.preco)} (valor inicial, pode mudar — veja data.js)` : ""; };
@@ -286,7 +309,8 @@ function respostaLuna(q) {
   if (/html|css/.test(t)) return "O e-book de HTML e CSS está em breve: estrutura, estilo, responsividade e páginas bonitas do zero. Clique em “Quero ser avisado” na Loja.";
   if (/criação web|criacao web|criar site|criar um site/.test(t)) return "O e-book de Criação Web está em breve: do primeiro site à publicação, com HTML, CSS e JavaScript juntos. Clique em “Quero ser avisado” na Loja.";
   if (/jogos|jogo/.test(t)) return "O e-book Jogos no ensino de programação está em breve: aprenda programando jogos, com lógica, desafios e projetos. Clique em “Quero ser avisado” na Loja.";
-  if (/\bia\b|inteligência artificial|inteligencia artificial/.test(t)) return "O e-book de IA na programação está em breve: como usar Inteligência Artificial para aprender, criar e acelerar projetos. Clique em “Quero ser avisado” na Loja.";
+  if (/integrada|integrar/.test(t) && /\bia\b|inteligência artificial|inteligencia artificial|luna/.test(t)) return "A Luna hoje responde por regras, sem custo. Para IA de verdade, o Lalo precisa ligar um backend com chave de API — veja o README, seção “IA integrada”.";
+  if ((/\bia\b|inteligência artificial|inteligencia artificial/.test(t)) && (/e-book|ebook|livro|curso|aprender|ensino|na programação/.test(t))) return "O e-book de IA na programação está em breve: como usar Inteligência Artificial para aprender, criar e acelerar projetos. Clique em “Quero ser avisado” na Loja.";
   if (/python|colab|livro|e-book|ebook/.test(t)) return "O livro “Python no Google Colab” tem 79 páginas, 22 capítulos, 22 projetos e 176 exercícios. Tem versão e-book e versão impressa na Loja.";
   if (/baralho|carta/.test(t)) return preco("baralho-khaireluna") + " São 52 cartas + 2 coringas, com tema tecnologia e magia, em tamanho pôquer.";
   if (/mentoria/.test(t)) return "Tem mentoria individual de 1 hora (" + formatarPreco(produtoPorId("mentoria-1h").preco) + ") e mentoria mensal (" + formatarPreco(produtoPorId("mentoria-mensal").preco) + "). Veja a seção Mentoria e adicione ao carrinho, ou pergunte aqui.";
@@ -294,17 +318,19 @@ function respostaLuna(q) {
   if (/entrega|frete|prazo/.test(t)) return "Produtos digitais são de acesso imediato na versão final. Livros impressos e o baralho são físicos: prazo e frete ainda serão confirmados, pois dependem da entrega real.";
   if (/pagamento|pix|pagar|comprar/.test(t)) return "O checkout aqui é simulado com Pix: o pagamento real ainda não está integrado. O pedido fica registrado como “aguardando pagamento (simulação)” e aparece no seu AVA.";
   if (/conta|login|cadastro|entrar|senha/.test(t)) return "Para criar sua conta, vá em “Minha conta / AVA”, preencha nome, e-mail e senha e clique em “Criar conta”. Depois é só entrar com e-mail e senha. Os dados ficam só neste navegador.";
+  if (/\bia\b|inteligência artificial|inteligencia artificial/.test(t) && !/e-book|ebook|livro/.test(t)) return "A Luna hoje responde por regras, sem custo. Para IA de verdade, o Lalo precisa ligar um backend com chave de API — veja o README, seção “IA integrada”.";
   if (/contato|email|e-mail|falar/.test(t)) return "Você pode falar com o Lalo pelo e-mail " + SITE.email + " ou pelo formulário de Serviços/Contato aqui no site.";
   if (/ava|progresso|anotação|anotacao|capítulo|capitulo/.test(t)) return "O AVA fica em “Minha conta / AVA”, depois do login. Lá você marca capítulos, acompanha o progresso e salva anotações por livro.";
   if (/oi|olá|ola|bom dia|boa tarde|boa noite/.test(t)) return "Olá! Eu sou a Luna, assistente da Khaireluna Tech. Pergunte sobre produtos, preços, mentoria, serviços, entrega ou como criar sua conta.";
   return "Posso ajudar com produtos, preços, mentoria, serviços, entrega, pagamento (Pix simulado), contato e como criar sua conta. O que você quer saber?";
 }
-function enviarChat(e) {
+async function enviarChat(e) {
   e.preventDefault();
   const input = document.getElementById("chat-input");
   const texto = input.value.trim(); if (!texto) return;
   addMsg(texto, "user"); input.value = "";
-  setTimeout(() => addMsg(respostaLuna(texto), "bot"), 350);
+  const respostaIA = await buscarRespostaIA(texto);
+  addMsg(respostaIA || respostaLuna(texto), "bot");
 }
 
 /* ---------- Inicialização ---------- */
@@ -352,7 +378,9 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("chat-btn").addEventListener("click", toggleChat);
   document.getElementById("chat-fechar").addEventListener("click", toggleChat);
   document.getElementById("chat-form").addEventListener("submit", enviarChat);
-  document.querySelectorAll(".chat-sugestao").forEach(b => b.addEventListener("click", () => {
-    addMsg(b.textContent, "user"); setTimeout(() => addMsg(respostaLuna(b.textContent), "bot"), 300);
+  document.querySelectorAll(".chat-sugestao").forEach(b => b.addEventListener("click", async () => {
+    addMsg(b.textContent, "user");
+    const respostaIA = await buscarRespostaIA(b.textContent);
+    addMsg(respostaIA || respostaLuna(b.textContent), "bot");
   }));
 });

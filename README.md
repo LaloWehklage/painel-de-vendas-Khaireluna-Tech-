@@ -47,6 +47,17 @@ Não há build, dependências nem backend.
 - **Chatbot Luna:** botão flutuante "Luna". Respostas por regras/keywords sobre produtos,
   preços, mentoria, serviços, entrega, pagamento, contato e como criar conta.
 
+## IA integrada (Luna)
+
+Hoje a Luna responde por regras/keywords, sem custo e sem chave de API.
+Para IA de verdade, o site já está preparado:
+
+1. Crie uma conta no provedor de IA que preferir (OpenAI, Google Gemini ou Anthropic) e gere uma chave de API.
+2. Crie um pequeno backend (ex.: uma função serverless na Vercel/Netlify, ou um servidor Node) que recebe `{ mensagem, historico }`, chama o provedor com a chave guardada em variável de ambiente no servidor e devolve `{ resposta: "..." }`.
+3. Em `data.js`, no `IA_CONFIG`, coloque `habilitada: true`, o provedor, o modelo e o `endpoint` do seu backend.
+
+Nunca coloque a chave de API no `data.js`, no `app.js` ou em qualquer arquivo do repositório: ele é público e a chave seria roubada. A IA real tem custo por uso, conforme o provedor e o modelo. Se o backend falhar ou não estiver configurado, a Luna volta sozinha para as respostas por regras.
+
 ## Produtos e preços — PLACEHOLDERS
 
 **Atenção: nenhum preço abaixo é definitivo. Ajuste em `data.js`.**

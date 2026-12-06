@@ -10,6 +10,23 @@ const SITE = {
   avisoDemo: "Versão demonstrativa: sem backend e sem pagamento real. Contas, pedidos, progresso e anotações ficam só neste navegador (localStorage)."
 };
 
+/* IA integrada (Luna) — CONFIGURAÇÃO
+   Hoje a Luna responde por regras (sem custo, sem chave, offline).
+   Para IA de verdade, ligue um backend seu e preencha abaixo:
+   - habilitada: true
+   - provedor: "openai" | "gemini" | "anthropic" (só para registro)
+   - modelo: ex. "gpt-4o-mini"
+   - endpoint: URL do SEU backend, ex. "/api/chat"
+   NUNCA coloque chave de API aqui: este repositório é público.
+   O backend guarda a chave em variável de ambiente, recebe
+   { mensagem, historico } e devolve { resposta: "..." }. */
+const IA_CONFIG = {
+  habilitada: false,
+  provedor: "",
+  modelo: "",
+  endpoint: "",
+};
+
 const CHAPTERS_PYTHON = [
   "1. Começo da jornada: o Colab e o primeiro código",
   "2. Variáveis e tipos de dados",
