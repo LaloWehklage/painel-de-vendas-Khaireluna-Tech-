@@ -14,7 +14,7 @@ const SITE = {
    A Mara responde por regras quando o backend não está disponível.
    Com o backend gratuito ligado, ela usa o Gemini (plano gratuito).
    - habilitada: true, endpoint: "/api/chat" (função em api/chat.js)
-   - provedor: "gemini", modelo: "gemini-2.5-flash" (modelo Flash,
+   - provedor: "gemini", modelo: "gemini-3.5-flash-lite" (modelo Flash,
      com plano gratuito — confira o plano gratuito atual no
      Google AI Studio e ajuste GEMINI_MODEL no backend se preciso)
    NUNCA coloque chave de API aqui: este repositório é público.
@@ -24,7 +24,7 @@ const SITE = {
 const IA_CONFIG = {
   habilitada: true,
   provedor: "gemini",
-  modelo: "gemini-2.5-flash",
+  modelo: "gemini-3.5-flash-lite",
   endpoint: "/api/chat",
 };
 

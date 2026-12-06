@@ -55,7 +55,7 @@ Não há build, dependências nem backend.
 ## IA integrada (gratuita) — Mara com Gemini
 
 A Mara já vem configurada para a versão gratuita: `IA_CONFIG` em `data.js` usa
-provedor `gemini`, modelo `gemini-2.5-flash` e endpoint `/api/chat`.
+provedor `gemini`, modelo `gemini-3.5-flash-lite` e endpoint `/api/chat`.
 Sem backend, ela responde por regras/keywords, sem custo. Com o backend ligado,
 ela responde com o Gemini (plano gratuito) e, se falhar, volta sozinha para as regras.
 
