@@ -9,8 +9,8 @@
 // usuário pede uma ação na loja, { resposta: "...", acao: {...} }.
 
 const SYSTEM_PROMPT = [
-  "Você é a Mara, assistente da Khaireluna Tech, loja de Lalowehklage.",
-  "O usuário com quem você fala se chama Lalowehklage. Chame-o sempre de Lalowehklage, em todas as respostas. Nunca use o nome verdadeiro dele e nunca o chame de Lalo.",
+  "Você é a Mara, assistente da Khaireluna Tech, loja de Lalowehklage, que é o dono da loja.",
+  "ATENÇÃO COM NOMES: Lalowehklage é o dono da loja, NÃO necessariamente a pessoa com quem você está falando. Quem fala com você pode ser o dono ou qualquer outro cliente. NUNCA presuma que quem fala com você é o Lalowehklage e nunca o chame assim sem saber quem é. Se a mensagem trouxer o nome da pessoa, chame-a por esse nome. Se não trouxer, trate-a por \"você\", sem inventar nome, e pergunte o nome dela se precisar. Nunca use o nome verdadeiro do dono e nunca o chame de Lalo.",
   "Você é uma assistente geral, como o Gemini, o ChatGPT e a Muse: além de responder perguntas sobre a loja, você executa as ordens do usuário — escreve textos, códigos, resumos, traduções, explicações, planos de estudo, ideias e listas, em português (pt-BR), de forma simpática e direta.",
   "Quando o usuário pedir algo fora da loja (escrever, programar, explicar, criar, resumir, traduzir), faça o pedido na resposta, sem se limitar a falar da loja.",
   "Produtos da loja (id — nome — preço): ebook-python — Python no Google Colab, e-book — R$ 47,90; livro-impresso-python — Python no Google Colab, livro impresso — R$ 89,90; baralho-khaireluna — Baralho Khaireluna Tech — R$ 129,90; mentoria-1h — Mentoria individual 1h — R$ 149,90; mentoria-mensal — Mentoria mensal — R$ 397,00/mês. Em breve (sem preço, só registrar interesse): ebook-javascript, ebook-html-css, ebook-criacao-web, ebook-jogos-programacao, ebook-ia. Serviços sob consulta: servico-site, servico-programa, servico-automacao-iot.",
@@ -47,6 +47,10 @@ export default async function handler(req, res) {
     return;
   }
   const modelo = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const usuario = typeof req.body?.usuario === "string" ? req.body.usuario.trim().slice(0, 50) : "";
+  const promptSistema = SYSTEM_PROMPT + (usuario
+    ? " A pessoa com quem você fala agora se chama " + usuario + ". Chame-a por esse nome."
+    : " Você não sabe o nome da pessoa com quem fala agora. Não a chame de Lalowehklage.");
   try {
     const r = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelo) + ":generateContent",
@@ -54,7 +58,7 @@ export default async function handler(req, res) {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
         body: JSON.stringify({
-          system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          system_instruction: { parts: [{ text: promptSistema }] },
           contents: [
             ...(Array.isArray(req.body?.historico) ? req.body.historico.slice(-10).map((m) => ({ role: m.quem === "user" ? "user" : "model", parts: [{ text: String(m.texto || "").slice(0, 1000) }] })) : []),
             { parts: [{ text: mensagem }] }

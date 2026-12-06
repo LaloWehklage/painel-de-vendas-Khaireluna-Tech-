@@ -51,6 +51,7 @@
   <div class="spacer"></div>
   <button class="btn sec" id="instalar" type="button" style="display:none">Instalar app</button>
   <button class="btn sec" id="nova" type="button">Nova conversa</button>
+  <a class="btn sec" href="index.html#conta">Entrar / criar conta</a>
   <a class="btn" href="index.html">Voltar à loja</a>
 </header>
 
@@ -209,7 +210,7 @@ async function perguntar(texto) {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 25000);
-    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagem: texto, historico }), signal: ctrl.signal });
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagem: texto, historico, usuario: (function () { try { const s = JSON.parse(localStorage.getItem("khaireluna_session") || "null"); return s && s.nome ? s.nome : ""; } catch (e) { return ""; } })() }), signal: ctrl.signal });
     clearTimeout(timer);
     const dados = await r.json().catch(() => ({}));
     digitando.remove();
