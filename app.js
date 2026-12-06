@@ -156,13 +156,16 @@ function atualizarAuthUI() {
   const formas = document.getElementById("area-login");
   const saudacao = document.getElementById("saudacao-usuario");
   const ava = document.getElementById("ava");
+  const areaGoogle = document.getElementById("area-google");
   if (s) {
-    formas.classList.add("hidden"); logado.classList.remove("hidden"); ava.classList.remove("hidden");
+    formas.classList.add("hidden"); if (areaGoogle) areaGoogle.classList.add("hidden"); logado.classList.remove("hidden"); ava.classList.remove("hidden");
     saudacao.textContent = "Olá, " + s.nome + " — bem-vindo(a) ao seu AVA.";
     document.getElementById("nome-conta").textContent = s.nome;
     document.getElementById("email-conta").textContent = s.email;
+    const foto = document.getElementById("foto-conta");
+    if (s.foto) { foto.src = s.foto; foto.style.display = ""; } else { foto.style.display = "none"; }
   } else {
-    formas.classList.remove("hidden"); logado.classList.add("hidden"); ava.classList.add("hidden");
+    formas.classList.remove("hidden"); if (areaGoogle) areaGoogle.classList.remove("hidden"); logado.classList.add("hidden"); ava.classList.add("hidden");
     saudacao.textContent = "Crie sua conta ou entre para acessar o AVA.";
   }
   renderAVA();
@@ -192,6 +195,46 @@ function entrar(e) {
   toast("Login feito com sucesso."); atualizarAuthUI();
 }
 function sair() { localStorage.removeItem(LS.session); toast("Você saiu da conta."); atualizarAuthUI(); }
+
+/* ---------- Entrar com o Google ---------- */
+function decodificarGoogleJWT(token) {
+  const partes = token.split(".");
+  if (partes.length < 2) return null;
+  const base64 = partes[1].replace(/-/g, "+").replace(/_/g, "/");
+  return JSON.parse(decodeURIComponent(atob(base64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+}
+function entrarComGoogle(resposta) {
+  try {
+    const dados = decodificarGoogleJWT(resposta.credential);
+    if (!dados || !dados.email) throw new Error("sem email");
+    const nome = dados.name || dados.email.split("@")[0];
+    const email = dados.email.toLowerCase();
+    const users = getUsers();
+    const existente = users.find(u => u.email === email);
+    if (existente) { existente.nome = nome; existente.google = true; if (dados.picture) existente.foto = dados.picture; }
+    else users.push({ nome, email, google: true, foto: dados.picture || "", criadoEm: new Date().toISOString() });
+    salvar(LS.users, users);
+    salvar(LS.session, { nome, email, foto: dados.picture || "", google: true });
+    toast("Login com Google feito. Bem-vindo(a), " + nome + "!");
+    atualizarAuthUI();
+  } catch (e) {
+    document.getElementById("google-erro").textContent = "Não foi possível entrar com o Google. Tente criar a conta com e-mail e senha.";
+  }
+}
+function iniciarLoginGoogle() {
+  const caixa = document.getElementById("botao-google");
+  if (!caixa) return;
+  if (!GOOGLE_CLIENT_ID) {
+    document.getElementById("google-erro").textContent = "O login com Google ainda está sendo configurado. Enquanto isso, crie a conta com e-mail e senha abaixo.";
+    return;
+  }
+  if (!window.google || !google.accounts || !google.accounts.id) {
+    document.getElementById("google-erro").textContent = "O botão do Google não carregou. Verifique sua conexão e recarregue a página.";
+    return;
+  }
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: entrarComGoogle });
+  google.accounts.id.renderButton(caixa, { theme: "filled_blue", size: "large", width: 280, text: "signin_with" });
+}
 
 /* ---------- AVA ---------- */
 function getProgresso() { return ler(LS.progress, {}); }
@@ -369,4 +412,5 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("nota-produto").addEventListener("change", renderNotas);
   document.getElementById("btn-salvar-nota").addEventListener("click", salvarNota);
   document.getElementById("form-servico").addEventListener("submit", enviarServico);
+  iniciarLoginGoogle();
 });

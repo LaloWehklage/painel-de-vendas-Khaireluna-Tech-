@@ -21,6 +21,14 @@ const SITE = {
    A chave gratuita do Gemini fica só como variável de ambiente
    GEMINI_API_KEY no servidor (Vercel). O backend recebe
    { mensagem, historico } e devolve { resposta: "..." }. */
+/* Login com Google (Google Identity Services)
+   GOOGLE_CLIENT_ID é o ID do cliente OAuth 2.0 (Web) criado no Google Cloud
+   (não é segredo: ele aparece no HTML). Sem ele, o botão do Google não aparece.
+   Criar em: Google Cloud Console > APIs e serviços > Credenciais > Criar credencial
+   > ID do cliente OAuth, com origem JavaScript autorizada:
+   https://painel-de-vendas-khaireluna-tech.vercel.app */
+const GOOGLE_CLIENT_ID = "";
+
 const IA_CONFIG = {
   habilitada: true,
   provedor: "gemini",

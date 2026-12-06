@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mara">
 <link rel="apple-touch-icon" href="assets/mara-icon-192.png">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <a class="skip" href="#loja">Pular para a loja</a>
@@ -127,6 +128,14 @@
     <div class="wrap">
       <h2>Minha conta / AVA</h2>
       <p id="saudacao-usuario" class="muted">Crie sua conta ou entre para acessar o AVA.</p>
+      <div id="area-google">
+        <article class="card" style="margin-bottom:16px">
+          <h3>Entrar com o Google</h3>
+          <p class="muted pequeno">Um clique, sem senha: sua conta do Google vira sua conta da loja, e a Mara passa a te chamar pelo seu nome.</p>
+          <div id="botao-google"></div>
+          <p class="erro" id="google-erro" role="alert"></p>
+        </article>
+      </div>
       <div id="area-login" class="grid duas">
         <article class="card">
           <h3>Criar conta</h3>
@@ -150,7 +159,7 @@
         </article>
       </div>
       <div id="area-logada" class="card hidden">
-        <p><strong>Conta:</strong> <span id="nome-conta"></span> — <span id="email-conta"></span></p>
+        <p><img id="foto-conta" src="" alt="" width="40" height="40" style="border-radius:50%;vertical-align:middle;display:none"> <strong>Conta:</strong> <span id="nome-conta"></span> — <span id="email-conta"></span></p>
         <button class="btn sec peq" id="btn-sair" type="button">Sair da conta</button>
       </div>
 
