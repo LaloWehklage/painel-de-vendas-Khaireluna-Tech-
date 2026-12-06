@@ -36,6 +36,7 @@
   .rodape{text-align:center;color:#8a76a8;font-size:12px;margin-top:10px}
   a{color:#d4af37}
 </style>
+<script src="data.js"></script>
 </head>
 <body>
 <header>
@@ -56,6 +57,8 @@
       <button type="button">Qual o preço do e-book Python?</button>
       <button type="button">Como funciona a mentoria?</button>
       <button type="button">Como criar minha conta?</button>
+      <button type="button">Adiciona o e-book Python no carrinho</button>
+      <button type="button">Escreve um texto sobre programação para iniciantes</button>
     </div>
   </div>
   <div id="mensagens"></div>
@@ -101,19 +104,121 @@ function respostaRegras(q) {
   if (/oi|olá|ola|bom dia|boa tarde|boa noite/.test(t)) return "Olá! Eu sou a Mara, assistente de Lalowehklage. Pergunte sobre produtos, preços, mentoria, serviços ou como criar sua conta.";
   return "Posso ajudar com produtos, preços, mentoria, serviços e sua conta na Khaireluna Tech. Se preferir, escreva para lalowehklage@gmail.com.";
 }
+function ler(chave, padrao) { try { const v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; } }
+function salvar(chave, valor) { localStorage.setItem(chave, JSON.stringify(valor)); }
+function hashSimples(s) { let h = 0; for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) >>> 0; } return "h" + h.toString(16); }
+function produtoPorNome(texto) {
+  const t = texto.toLowerCase();
+  const achados = (typeof PRODUCTS !== "undefined" ? PRODUCTS : []).filter(p => t.includes(p.nome.toLowerCase().split(" — ")[0].toLowerCase()) || t.includes(p.id.replace(/-/g, " ")));
+  if (achados.length) return achados[0];
+  if (/baralho/.test(t)) return PRODUCTS.find(p => p.id === "baralho-khaireluna");
+  if (/livro impresso|impresso/.test(t)) return PRODUCTS.find(p => p.id === "livro-impresso-python");
+  if (/mentoria mensal/.test(t)) return PRODUCTS.find(p => p.id === "mentoria-mensal");
+  if (/mentoria/.test(t)) return PRODUCTS.find(p => p.id === "mentoria-1h");
+  if (/javascript/.test(t)) return PRODUCTS.find(p => p.id === "ebook-javascript");
+  if (/html|css/.test(t)) return PRODUCTS.find(p => p.id === "ebook-html-css");
+  if (/cria[cç][aã]o web|criacao web/.test(t)) return PRODUCTS.find(p => p.id === "ebook-criacao-web");
+  if (/jogos/.test(t)) return PRODUCTS.find(p => p.id === "ebook-jogos-programacao");
+  if (/\bia\b|intelig.ncia artificial/.test(t)) return PRODUCTS.find(p => p.id === "ebook-ia");
+  if (/python/.test(t)) return PRODUCTS.find(p => p.id === "ebook-python");
+  return null;
+}
+function executarAcao(acao) {
+  if (!acao || !acao.tipo) return null;
+  const p = acao.produto ? (typeof PRODUCTS !== "undefined" ? PRODUCTS.find(x => x.id === acao.produto) : null) : null;
+  if (acao.tipo === "adicionar_carrinho" && p && !p.emBreve) {
+    const c = ler("khaireluna_cart", []); const item = c.find(i => i.id === p.id);
+    const qtd = Number(acao.qtd) > 0 ? Number(acao.qtd) : 1;
+    if (item) item.qtd += qtd; else c.push({ id: p.id, qtd });
+    salvar("khaireluna_cart", c);
+    return "Adicionei " + qtd + "x " + p.nome + " ao carrinho. Veja o carrinho na loja para finalizar.";
+  }
+  if (acao.tipo === "remover_carrinho" && p) {
+    salvar("khaireluna_cart", ler("khaireluna_cart", []).filter(i => i.id !== p.id));
+    return "Removi " + p.nome + " do carrinho.";
+  }
+  if (acao.tipo === "limpar_carrinho") { salvar("khaireluna_cart", []); return "Carrinho limpo."; }
+  if (acao.tipo === "ver_carrinho") {
+    const c = ler("khaireluna_cart", []);
+    if (!c.length) return "Seu carrinho está vazio.";
+    return "Seu carrinho: " + c.map(i => { const pr = PRODUCTS.find(x => x.id === i.id); return (pr ? pr.nome : i.id) + " x " + i.qtd; }).join("; ") + ".";
+  }
+  if (acao.tipo === "registrar_interesse" && p) {
+    const lista = ler("khaireluna_interesses", []);
+    if (!lista.includes(p.id)) { lista.push(p.id); salvar("khaireluna_interesses", lista); }
+    return "Registrei seu interesse em " + p.nome + ". Você será avisado quando lançar.";
+  }
+  if (acao.tipo === "salvar_anotacao" && p && acao.texto) {
+    const notas = ler("khaireluna_notes", {}); notas[p.id] = acao.texto; salvar("khaireluna_notes", notas);
+    return "Anotação salva para " + p.nome + ".";
+  }
+  if (acao.tipo === "marcar_capitulo" && p) {
+    const prog = ler("khaireluna_progress", {}); prog[p.id] = prog[p.id] || [];
+    const idx = Number(acao.capitulo) - 1;
+    if (idx >= 0 && !prog[p.id].includes(idx)) { prog[p.id].push(idx); salvar("khaireluna_progress", prog); }
+    return "Capítulo " + acao.capitulo + " de " + p.nome + " marcado como concluído no AVA.";
+  }
+  if (acao.tipo === "solicitar_orcamento" && acao.descricao) {
+    const lista = ler("khaireluna_service_requests", []);
+    const req = { id: "SV-" + Date.now().toString().slice(-6), nome: "Via Mara", email: "", tipo: acao.tipo || "Sites", descricao: acao.descricao, prazo: "A combinar", data: new Date().toISOString() };
+    lista.unshift(req); salvar("khaireluna_service_requests", lista);
+    return "Solicitação de orçamento " + req.id + " registrada. O Lalo entra em contato por e-mail.";
+  }
+  if (acao.tipo === "ir_para" && acao.destino) {
+    window.open("index.html#" + acao.destino, "_blank");
+    return "Abri a seção " + acao.destino + " da loja em uma nova aba.";
+  }
+  if (acao.tipo === "criar_conta" && acao.nome && acao.email && acao.senha) {
+    const users = ler("khaireluna_users", []);
+    if (users.some(u => u.email === acao.email)) return "Já existe uma conta com esse e-mail. Tente entrar com ela.";
+    users.push({ nome: acao.nome, email: acao.email, senha: hashSimples(acao.senha) });
+    salvar("khaireluna_users", users); salvar("khaireluna_session", { nome: acao.nome, email: acao.email });
+    return "Conta criada para " + acao.nome + ". Você já está logado e pode acessar o AVA na loja.";
+  }
+  if (acao.tipo === "finalizar_pedido") {
+    const c = ler("khaireluna_cart", []);
+    if (!c.length) return "Seu carrinho está vazio, não há pedido para finalizar.";
+    const total = c.reduce((s, i) => { const pr = PRODUCTS.find(x => x.id === i.id); return s + (pr && pr.preco ? pr.preco * i.qtd : 0); }, 0);
+    const pedido = { id: "PD-" + Date.now().toString().slice(-6), data: new Date().toISOString(), itens: c.map(i => { const pr = PRODUCTS.find(x => x.id === i.id); return { id: i.id, nome: pr ? pr.nome : i.id, qtd: i.qtd }; }), total, status: "Aguardando pagamento (simulação Pix)" };
+    const pedidos = ler("khaireluna_orders", []); pedidos.unshift(pedido); salvar("khaireluna_orders", pedidos);
+    salvar("khaireluna_cart", []);
+    return "Pedido " + pedido.id + " criado, total R$ " + total.toFixed(2).replace(".", ",") + ". O pagamento ainda é uma simulação de Pix — o pagamento real pelo Mercado Pago ainda será ligado.";
+  }
+  return null;
+}
+function detectarAcaoLocal(texto) {
+  const t = texto.toLowerCase();
+  const p = produtoPorNome(texto);
+  if (/adiciona|adicionar|coloca|colocar|compra|comprar|quero (o|a|esse|essa)/.test(t) && /carrinho/.test(t) && p) return { tipo: "adicionar_carrinho", produto: p.id };
+  if (/remov|tira|tirar/.test(t) && /carrinho/.test(t) && p) return { tipo: "remover_carrinho", produto: p.id };
+  if (/limpa|esvazia/.test(t) && /carrinho/.test(t)) return { tipo: "limpar_carrinho" };
+  if (/ver|mostra|mostrar|o que tem/.test(t) && /carrinho/.test(t)) return { tipo: "ver_carrinho" };
+  if (/avis|interesse/.test(t) && p) return { tipo: "registrar_interesse", produto: p.id };
+  if (/anota/.test(t) && p) return { tipo: "salvar_anotacao", produto: p.id, texto: texto.replace(/.*anota[çc][aã]o:?/i, "").trim() || texto };
+  return null;
+}
 async function perguntar(texto) {
   const digitando = addMsg("A Mara está digitando…", "bot digitando", false);
   try {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 20000);
+    const timer = setTimeout(() => ctrl.abort(), 25000);
     const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagem: texto, historico }), signal: ctrl.signal });
     clearTimeout(timer);
     const dados = await r.json().catch(() => ({}));
     digitando.remove();
-    addMsg(dados.resposta || respostaRegras(texto), "bot");
+    if (dados.acao) {
+      const feito = executarAcao(dados.acao);
+      addMsg(dados.resposta + (feito ? "\n" + feito : ""), "bot");
+    } else if (dados.resposta) {
+      addMsg(dados.resposta, "bot");
+    } else {
+      const local = detectarAcaoLocal(texto);
+      addMsg(local ? executarAcao(local) : respostaRegras(texto), "bot");
+    }
   } catch (e) {
     digitando.remove();
-    addMsg(respostaRegras(texto), "bot");
+    const local = detectarAcaoLocal(texto);
+    addMsg(local ? executarAcao(local) : respostaRegras(texto), "bot");
   }
 }
 document.getElementById("form").addEventListener("submit", e => {

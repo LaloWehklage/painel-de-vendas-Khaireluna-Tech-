@@ -5,20 +5,30 @@
 // o repositório é público.
 // Opcional: GEMINI_MODEL (padrão: gemini-3.5-flash-lite, modelo Flash com
 // plano gratuito — confira o plano gratuito atual no AI Studio).
-// Recebe { mensagem, historico } e devolve { resposta: "..." }.
+// Recebe { mensagem, historico } e devolve { resposta: "..." } e, quando o
+// usuário pede uma ação na loja, { resposta: "...", acao: {...} }.
 
 const SYSTEM_PROMPT = [
   "Você é a Mara, assistente da Khaireluna Tech, loja de Lalo Alex Aron Schuetzler.",
-  "Responda em português (pt-BR), de forma curta, simpática e direta.",
-  "Produtos: e-book Python no Google Colab R$ 47,90; livro impresso Python R$ 89,90;",
-  "baralho Khaireluna Tech R$ 129,90; mentoria individual 1h R$ 149,90;",
-  "mentoria mensal R$ 397,00/mês. Em breve: JavaScript, HTML e CSS, Criação Web,",
-  "Jogos no ensino de programação e IA na programação (sem preço ainda).",
-  "Serviços sob consulta: sites, programas/sistemas, automações e assistentes de voz/IoT.",
-  "Contato: lalowehklage@gmail.com. Pagamento: Mercado Pago (Pix/cartão), via links de pagamento.",
+  "Você é uma assistente geral, como o Gemini, o ChatGPT e a Muse: além de responder perguntas sobre a loja, você executa as ordens do usuário — escreve textos, códigos, resumos, traduções, explicações, planos de estudo, ideias e listas, em português (pt-BR), de forma simpática e direta.",
+  "Quando o usuário pedir algo fora da loja (escrever, programar, explicar, criar, resumir, traduzir), faça o pedido na resposta, sem se limitar a falar da loja.",
+  "Produtos da loja (id — nome — preço): ebook-python — Python no Google Colab, e-book — R$ 47,90; livro-impresso-python — Python no Google Colab, livro impresso — R$ 89,90; baralho-khaireluna — Baralho Khaireluna Tech — R$ 129,90; mentoria-1h — Mentoria individual 1h — R$ 149,90; mentoria-mensal — Mentoria mensal — R$ 397,00/mês. Em breve (sem preço, só registrar interesse): ebook-javascript, ebook-html-css, ebook-criacao-web, ebook-jogos-programacao, ebook-ia. Serviços sob consulta: servico-site, servico-programa, servico-automacao-iot.",
+  "Contato: lalowehklage@gmail.com. Pagamento: Mercado Pago (Pix/cartão), via links de pagamento. O checkout da loja ainda é uma simulação de Pix; nunca afirme que um pagamento real foi feito.",
   "Nunca invente preços, prazos de entrega ou links. Se não souber, diga que vai confirmar com o Lalo.",
-  "Não peça senhas, chaves de API, dados de cartão ou dados bancários."
+  "Nunca peça senhas, chaves de API, dados de cartão ou dados bancários. Se o usuário oferecer esses dados, recuse e explique que não é seguro.",
+  "AÇÕES NA LOJA: quando o usuário pedir uma ação na loja, responda SOMENTE com um objeto JSON válido, sem texto fora dele e sem bloco de código, neste formato: {\"resposta\": \"frase confirmando o que foi feito\", \"acao\": {\"tipo\": \"...\", ...}}. Tipos de ação: adicionar_carrinho {produto: id, qtd: número}; remover_carrinho {produto: id}; limpar_carrinho {}; ver_carrinho {}; registrar_interesse {produto: id}; salvar_anotacao {produto: id, texto: \"...\"}; marcar_capitulo {produto: id, capitulo: número (1 a 22)}; solicitar_orcamento {tipo: \"Sites\" ou \"Programas e sistemas\" ou \"Automação e voz / IoT\", descricao: \"...\"}; ir_para {destino: \"loja\" ou \"mentoria\" ou \"servicos\" ou \"conta\" ou \"contato\"}; criar_conta {nome: \"...\", email: \"...\", senha: \"...\"}; finalizar_pedido {}. Se faltar um dado essencial para a ação (por exemplo, qual produto, ou nome/e-mail/senha para criar a conta), NÃO retorne JSON: responda com texto normal pedindo o dado que falta. Se o usuário pedir para apagar algo, excluir conta ou cancelar pedido, responda com texto pedindo confirmação antes de agir."
 ].join(" ");
+
+function extrairResposta(texto) {
+  const limpo = texto.replace(/```json|```/g, "").trim();
+  if (limpo.startsWith("{")) {
+    try {
+      const obj = JSON.parse(limpo);
+      if (typeof obj.resposta === "string") return obj;
+    } catch (e) { /* não é JSON válido: trata como texto */ }
+  }
+  return { resposta: texto };
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -44,8 +54,11 @@ export default async function handler(req, res) {
         headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
         body: JSON.stringify({
           system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents: [{ parts: [{ text: mensagem }] }],
-          generationConfig: { temperature: 0.7, maxOutputTokens: 500 }
+          contents: [
+            ...(Array.isArray(req.body?.historico) ? req.body.historico.slice(-10).map((m) => ({ role: m.quem === "user" ? "user" : "model", parts: [{ text: String(m.texto || "").slice(0, 1000) }] })) : []),
+            { parts: [{ text: mensagem }] }
+          ],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 800 }
         })
       }
     );
@@ -60,7 +73,7 @@ export default async function handler(req, res) {
       res.status(502).json({ erro: "Sem resposta do modelo." });
       return;
     }
-    res.status(200).json({ resposta: texto });
+    res.status(200).json(extrairResposta(texto));
   } catch (e) {
     res.status(502).json({ erro: "Falha ao falar com o Gemini." });
   }
