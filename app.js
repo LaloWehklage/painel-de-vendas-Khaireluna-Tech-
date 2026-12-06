@@ -267,7 +267,7 @@ function enviarServico(e) {
 
 /* ---------- IA integrada (Mara) ----------
    Se IA_CONFIG.habilitada e endpoint configurado, tenta a IA real
-   pelo backend do Lalo. Se falhar ou não estiver configurada,
+   pelo backend do Lalowehklage. Se falhar ou não estiver configurada,
    volta para as respostas por regras abaixo. A chave de API
    nunca vai para o navegador: ela fica só no backend. */
 async function buscarRespostaIA(pergunta) {
@@ -312,7 +312,7 @@ function respostaMara(q) {
   if (/pagamento|pix|pagar|comprar/.test(t)) return "O checkout aqui é simulado com Pix: o pagamento real ainda não está integrado. O pedido fica registrado como “aguardando pagamento (simulação)” e aparece no seu AVA.";
   if (/conta|login|cadastro|entrar|senha/.test(t)) return "Para criar sua conta, vá em “Minha conta / AVA”, preencha nome, e-mail e senha e clique em “Criar conta”. Depois é só entrar com e-mail e senha. Os dados ficam só neste navegador.";
   if (/\bia\b|inteligência artificial|inteligencia artificial/.test(t) && !/e-book|ebook|livro/.test(t)) return "A Mara usa o Gemini gratuito quando o backend está ligado; sem backend, ela responde por regras. Veja o README, seção “IA integrada (gratuita)”.";
-  if (/contato|email|e-mail|falar/.test(t)) return "Você pode falar com o Lalo pelo e-mail " + SITE.email + " ou pelo formulário de Serviços/Contato aqui no site.";
+  if (/contato|email|e-mail|falar/.test(t)) return "Você pode falar com o Lalowehklage pelo e-mail " + SITE.email + " ou pelo formulário de Serviços/Contato aqui no site.";
   if (/ava|progresso|anotação|anotacao|capítulo|capitulo/.test(t)) return "O AVA fica em “Minha conta / AVA”, depois do login. Lá você marca capítulos, acompanha o progresso e salva anotações por livro.";
   if (/oi|olá|ola|bom dia|boa tarde|boa noite/.test(t)) return "Olá! Eu sou a Mara, assistente da Khaireluna Tech. Pergunte sobre produtos, preços, mentoria, serviços, entrega ou como criar sua conta.";
   return "Posso ajudar com produtos, preços, mentoria, serviços, entrega, pagamento (Pix simulado), contato e como criar sua conta. O que você quer saber?";

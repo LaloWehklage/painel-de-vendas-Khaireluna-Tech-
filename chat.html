@@ -70,7 +70,7 @@
     <input id="input" placeholder="Pergunte à Mara…" autocomplete="off">
     <button class="btn" type="submit">Enviar</button>
   </div>
-  <div class="rodape">A Mara responde com IA (Gemini) e pode errar. Preços e prazos são confirmados com o Lalo.</div>
+  <div class="rodape">A Mara responde com IA (Gemini) e pode errar. Preços e prazos são confirmados com o Lalowehklage.</div>
 </form>
 
 <script>
@@ -98,7 +98,7 @@ function respostaRegras(q) {
   const t = q.toLowerCase();
   if (/preço|preco|valor|quanto custa/.test(t) && /python/.test(t)) return "O e-book Python no Google Colab custa R$ 47,90 e o livro impresso, R$ 89,90. O baralho Khaireluna Tech custa R$ 129,90.";
   if (/preço|preco|valor|quanto custa/.test(t)) return "Preços: e-book Python R$ 47,90; livro impresso Python R$ 89,90; baralho R$ 129,90; mentoria individual 1h R$ 149,90; mentoria mensal R$ 397,00/mês.";
-  if (/mentoria/.test(t)) return "A mentoria individual é 1 hora por R$ 149,90, online, com pauta definida por você. A mensal é R$ 397,00/mês, com 4 encontros. Depois do pedido, o Lalo entra em contato por e-mail para agendar.";
+  if (/mentoria/.test(t)) return "A mentoria individual é 1 hora por R$ 149,90, online, com pauta definida por você. A mensal é R$ 397,00/mês, com 4 encontros. Depois do pedido, o Lalowehklage entra em contato por e-mail para agendar.";
   if (/conta|ava|cadastro/.test(t)) return "Para criar sua conta, vá em Minha conta na loja, preencha nome, e-mail e senha. A conta dá acesso ao AVA, com progresso e anotações.";
   if (/serviço|servico|site|programa/.test(t)) return "Os serviços são sob consulta: sites, programas/sistemas, automações e assistentes de voz/IoT. Conte seu projeto no formulário de Serviços ou escreva para lalowehklage@gmail.com.";
   if (/oi|olá|ola|bom dia|boa tarde|boa noite/.test(t)) return "Olá! Eu sou a Mara, assistente de Lalowehklage. Pergunte sobre produtos, preços, mentoria, serviços ou como criar sua conta.";
@@ -162,7 +162,7 @@ function executarAcao(acao) {
     const lista = ler("khaireluna_service_requests", []);
     const req = { id: "SV-" + Date.now().toString().slice(-6), nome: "Via Mara", email: "", tipo: acao.tipo || "Sites", descricao: acao.descricao, prazo: "A combinar", data: new Date().toISOString() };
     lista.unshift(req); salvar("khaireluna_service_requests", lista);
-    return "Solicitação de orçamento " + req.id + " registrada. O Lalo entra em contato por e-mail.";
+    return "Solicitação de orçamento " + req.id + " registrada. O Lalowehklage entra em contato por e-mail.";
   }
   if (acao.tipo === "ir_para" && acao.destino) {
     window.open("index.html#" + acao.destino, "_blank");
