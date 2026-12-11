@@ -1,9 +1,5 @@
 # Khaireluna Tech — Loja (primeira versão)
 
-Loja estática em português (pt-BR), por Lalo Alex Aron Schuetzler (Lalowehklage).
-Identidade: magia + tecnologia + medieval — roxo, dourado e verde-água, lua e circuitos.
-Sem imagens externas e sem emojis: lua, estrelas e circuitos são CSS/SVG.
-
 ## Como abrir
 
 Abra `index.html` no navegador (duplo clique) ou sirva a pasta com um servidor
