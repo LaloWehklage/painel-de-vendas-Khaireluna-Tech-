@@ -31,7 +31,7 @@ Não há build, dependências nem backend.
 ## O que cada seção faz
 
 - **Início:** apresentação da marca, destaques e chamada para a loja e para criar conta.
-- **Loja:** busca + filtros (Todos, E-books, Livros impressos, Mentoria, Físico, Serviços),
+- **Loja:** busca + filtros (Todos, E-books, Jogos, Mentoria, Serviços, Em breve),
   detalhes de cada produto, adicionar ao carrinho.
 - **Mentoria:** mentoria individual de 1h e mentoria mensal, com explicação de como funciona.
 - **Em breve:** e-books de JavaScript, HTML e CSS, Criação Web, Jogos no ensino de programação e IA — com selo “Em breve”, sem preço e sem botão de compra; o botão “Quero ser avisado” registra o interesse neste navegador.
@@ -76,20 +76,35 @@ qualquer arquivo do repositório: ele é público e a chave seria roubada. O pla
 gratuito do Gemini tem limites de uso e pode usar os dados para melhorar os
 produtos do Google — para uso com dados sensíveis, use o plano pago.
 
-## Produtos e preços — PLACEHOLDERS
+## Produtos e preços
 
-**Atenção: nenhum preço abaixo é definitivo. Ajuste em `data.js`.**
+Catálogo aprovado em 2026-12-12. Na loja só e-books e produtos digitais em
+PDF; a versão impressa dos livros é vendida no Clube dos Autores
+(https://clubedeautores.com.br/books/search?where=books-search&what=Lalowehklage+).
+A compra direta no site é mais barata que no Clube dos Autores.
+Ajuste preços em `data.js`. O checkout ainda é simulação Pix; o pagamento
+real (Mercado Pago) ainda não foi integrado.
 
-| Produto | Preço inicial |
+| Produto | Preço |
 |---|---:|
-| Python no Google Colab — E-book | R$ 47,90 (antes R$ 67,90) |
-| Python no Google Colab — Livro impresso | R$ 89,90 (antes R$ 119,90) |
-| Baralho Khaireluna Tech — 52 cartas + 2 coringas | R$ 129,90 |
+| Python no Google Colab — E-book | R$ 37,90 |
+| Inteligência Artificial e Análise de Dados — E-book | R$ 79,90 |
+| Pacote Programação Completa (e-books Python + IA) | R$ 99,90 |
+| UNO da Programação — 72 cartas (PDF) | R$ 39,90 |
+| Expansão UNO HTML, CSS e Banco de Dados — 36 cartas (PDF) | R$ 19,90 |
+| Kit UNO Completo — 108 cartas (PDF) | R$ 49,90 |
+| Baralho Khaireluna Tech — 52 cartas + 2 coringas (PDF) | R$ 39,90 |
 | Mentoria individual — 1 hora | R$ 149,90 |
-| Mentoria mensal — acompanhamento | R$ 397,00/mês (antes R$ 497,00) |
-| Criação de site — sob consulta | Sob consulta |
-| Programa / sistema sob medida — sob consulta | Sob consulta |
-| Automação e assistente de voz / IoT — sob consulta | Sob consulta |
+| Mentoria mensal — acompanhamento | R$ 397,00/mês |
+| Aula particular avulsa — 1 hora | R$ 99,90 |
+| Consultoria de IA — 1 hora | R$ 199,90 |
+| Criação de site profissional | A partir de R$ 990, sob consulta |
+| Programa / sistema sob medida | Sob consulta |
+| Automação e assistente de voz / IoT | Sob consulta |
+| Assistente virtual para empresas | Sob consulta |
+
+Em breve, sem preço: e-books de JavaScript, HTML e CSS, Criação Web, Jogos
+no ensino de programação e IA na programação, e o kit de personalizados.
 
 Dados reais usados: livro “Python no Google Colab” — 79 páginas, 22 capítulos,
 22 projetos, 176 exercícios. Baralho — 52 cartas + 2 coringas, tamanho pôquer,

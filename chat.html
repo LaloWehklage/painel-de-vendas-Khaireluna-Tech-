@@ -306,11 +306,14 @@ function addMsg(texto, quem, guardar = true) {
 }
 function respostaRegras(q) {
   const t = q.toLowerCase();
-  if (/preço|preco|valor|quanto custa/.test(t) && /python/.test(t)) return "O e-book Python no Google Colab custa R$ 47,90 e o livro impresso, R$ 89,90. O baralho Khaireluna Tech custa R$ 129,90.";
-  if (/preço|preco|valor|quanto custa/.test(t)) return "Preços: e-book Python R$ 47,90; livro impresso Python R$ 89,90; baralho R$ 129,90; mentoria individual 1h R$ 149,90; mentoria mensal R$ 397,00/mês.";
+  if (/impresso|impressa|clube dos autores|clube de autores/.test(t)) return "Na loja vendemos só e-books em PDF, e a compra direta aqui no site é mais barata. A versão impressa dos livros é vendida no Clube dos Autores: " + CLUBE + "";";
+  if (/preço|preco|valor|quanto custa/.test(t) && /uno/.test(t)) return "UNO da Programação R$ 39,90; expansão HTML, CSS e Banco de Dados R$ 19,90; kit completo com 108 cartas R$ 49,90 — tudo em PDF para imprimir.";
+  if (/preço|preco|valor|quanto custa/.test(t) && /pacote/.test(t)) return "O pacote com os e-books de Python e de IA custa R$ 99,90 (separados: R$ 117,80).";
+  if (/preço|preco|valor|quanto custa/.test(t) && /python/.test(t)) return "O e-book Python no Google Colab custa R$ 37,90 aqui no site, mais barato que no Clube dos Autores, onde fica a versão impressa. O baralho Khaireluna Tech em PDF custa R$ 39,90.";
+  if (/preço|preco|valor|quanto custa/.test(t)) return "Preços: e-book Python R$ 37,90; e-book Inteligência Artificial e Análise de Dados R$ 79,90; pacote Python + IA R$ 99,90; UNO da Programação R$ 39,90; baralho em PDF R$ 39,90; mentoria individual 1h R$ 149,90; mentoria mensal R$ 397,00/mês; aula particular avulsa R$ 99,90; consultoria de IA 1h R$ 199,90. Serviços sob consulta; site a partir de R$ 990.";
   if (/mentoria/.test(t)) return "A mentoria individual é 1 hora por R$ 149,90, online, com pauta definida por você. A mensal é R$ 397,00/mês, com 4 encontros. Depois do pedido, o Lalowehklage entra em contato por e-mail para agendar.";
   if (/conta|ava|cadastro/.test(t)) return "Para criar sua conta, vá em Minha conta na loja, preencha nome, e-mail e senha. A conta dá acesso ao AVA, com progresso e anotações.";
-  if (/serviço|servico|site|programa/.test(t)) return "Os serviços são sob consulta: sites, programas/sistemas, automações e assistentes de voz/IoT. Conte seu projeto no formulário de Serviços ou escreva para lalowehklage@gmail.com.";
+  if (/serviço|servico|site|programa/.test(t)) return "Os serviços são sob consulta: sites (a partir de R$ 990), programas/sistemas, automações, assistentes de voz/IoT e assistentes virtuais para empresas. A consultoria de IA de 1 hora custa R$ 199,90. Conte seu projeto no formulário de Serviços ou escreva para lalowehklage@gmail.com.";
   if (/oi|olá|ola|bom dia|boa tarde|boa noite/.test(t)) return "Olá! Eu sou a Mara, assistente de Lalowehklage. Pergunte sobre produtos, preços, mentoria, serviços ou como criar sua conta.";
   return "Posso ajudar com produtos, preços, mentoria, serviços e sua conta na Khaireluna Tech. Se preferir, escreva para lalowehklage@gmail.com.";
 }
@@ -322,7 +325,14 @@ function produtoPorNome(texto) {
   const achados = (typeof PRODUCTS !== "undefined" ? PRODUCTS : []).filter(p => t.includes(p.nome.toLowerCase().split(" — ")[0].toLowerCase()) || t.includes(p.id.replace(/-/g, " ")));
   if (achados.length) return achados[0];
   if (/baralho/.test(t)) return PRODUCTS.find(p => p.id === "baralho-khaireluna");
-  if (/livro impresso|impresso/.test(t)) return PRODUCTS.find(p => p.id === "livro-impresso-python");
+  if (/kit uno|uno completo/.test(t)) return PRODUCTS.find(p => p.id === "kit-uno-completo");
+  if (/expans/.test(t) && /uno|html|css|banco/.test(t)) return PRODUCTS.find(p => p.id === "expansao-uno-html-css-bd");
+  if (/uno/.test(t)) return PRODUCTS.find(p => p.id === "uno-programacao");
+  if (/pacote/.test(t)) return PRODUCTS.find(p => p.id === "pacote-python-ia");
+  if (/análise de dados|analise de dados|ia generativa|534/.test(t)) return PRODUCTS.find(p => p.id === "ebook-ia-generativa");
+  if (/aula particular|aula avulsa/.test(t)) return PRODUCTS.find(p => p.id === "aula-particular-avulsa");
+  if (/consultoria/.test(t)) return PRODUCTS.find(p => p.id === "consultoria-ia-1h");
+  if (/personalizados|camiseta|caneca/.test(t)) return PRODUCTS.find(p => p.id === "kit-personalizados");
   if (/mentoria mensal/.test(t)) return PRODUCTS.find(p => p.id === "mentoria-mensal");
   if (/mentoria/.test(t)) return PRODUCTS.find(p => p.id === "mentoria-1h");
   if (/javascript/.test(t)) return PRODUCTS.find(p => p.id === "ebook-javascript");
