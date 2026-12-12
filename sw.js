@@ -1,6 +1,6 @@
 // Mara — service worker do app (PWA). Cacheia a interface para abrir rápido
 // e funcionar sem rede nas respostas por regras; o Gemini precisa de rede.
-const CACHE = "mara-v4";
+const CACHE = "mara-v5";
 const ARQUIVOS = [
   "./",
   "index.html",

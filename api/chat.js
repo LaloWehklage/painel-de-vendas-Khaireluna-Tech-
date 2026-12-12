@@ -17,16 +17,39 @@ const SYSTEM_PROMPT = [
   "Contato: lalowehklage@gmail.com. Pagamento: Mercado Pago (Pix/cartão), via links de pagamento. O checkout da loja ainda é uma simulação de Pix; nunca afirme que um pagamento real foi feito.",
   "Nunca invente preços, prazos de entrega ou links. Se não souber, diga que vai confirmar com o Lalowehklage.",
   "Nunca peça senhas, chaves de API, dados de cartão ou dados bancários. Se o usuário oferecer esses dados, recuse e explique que não é seguro.",
-  "AÇÕES NA LOJA: quando o usuário pedir uma ação na loja, responda SOMENTE com um objeto JSON válido, sem texto fora dele e sem bloco de código, neste formato: {\"resposta\": \"frase confirmando o que foi feito\", \"acao\": {\"tipo\": \"...\", ...}}. Tipos de ação: adicionar_carrinho {produto: id, qtd: número}; remover_carrinho {produto: id}; limpar_carrinho {}; ver_carrinho {}; registrar_interesse {produto: id}; salvar_anotacao {produto: id, texto: \"...\"}; marcar_capitulo {produto: id, capitulo: número (1 a 22)}; solicitar_orcamento {tipo: \"Sites\" ou \"Programas e sistemas\" ou \"Automação e voz / IoT\" ou \"Assistente virtual para empresas\", descricao: \"...\"}; ir_para {destino: \"loja\" ou \"mentoria\" ou \"servicos\" ou \"conta\" ou \"contato\"}; criar_conta {nome: \"...\", email: \"...\", senha: \"...\"}; finalizar_pedido {}; gerar_pdf {titulo: título curto do documento, conteudo: texto completo do documento em texto simples, sem markdown, sem bloco de código}; gerar_grafico {titulo: título do gráfico, tipo_grafico: barras ou linha ou pizza, rotulos: [rótulos em texto], valores: [números, sem R$ e sem formatação]}. Quando o usuário pedir um PDF (gerar, criar, baixar, salvar ou montar um PDF), use gerar_pdf: escreva o conteúdo completo no campo conteudo, em texto simples com quebras de linha, e confirme na resposta que o PDF foi gerado. Quando o usuário pedir um gráfico, use gerar_grafico: escolha barras para comparar valores, linha para evolução no tempo e pizza para partes de um todo; os valores são só números e os rótulos são textos curtos. Se faltar um dado essencial para a ação (por exemplo, qual produto, ou nome/e-mail/senha para criar a conta), NÃO retorne JSON: responda com texto normal pedindo o dado que falta. Se o usuário pedir para apagar algo, excluir conta ou cancelar pedido, responda com texto pedindo confirmação antes de agir."
+  "AÇÕES NA LOJA: quando o usuário pedir uma ação na loja, responda SOMENTE com um objeto JSON válido, sem texto fora dele e sem bloco de código, neste formato: {\"resposta\": \"frase confirmando o que foi feito\", \"acao\": {\"tipo\": \"...\", ...}}. Tipos de ação: adicionar_carrinho {produto: id, qtd: número}; remover_carrinho {produto: id}; limpar_carrinho {}; ver_carrinho {}; registrar_interesse {produto: id}; salvar_anotacao {produto: id, texto: \"...\"}; marcar_capitulo {produto: id, capitulo: número (1 a 22)}; solicitar_orcamento {tipo: \"Sites\" ou \"Programas e sistemas\" ou \"Automação e voz / IoT\" ou \"Assistente virtual para empresas\", descricao: \"...\"}; ir_para {destino: \"loja\" ou \"mentoria\" ou \"servicos\" ou \"conta\" ou \"contato\"}; criar_conta {nome: \"...\", email: \"...\", senha: \"...\"}; finalizar_pedido {}; gerar_pdf {titulo: título curto do documento, conteudo: texto completo do documento em texto simples, sem markdown, sem bloco de código}; gerar_grafico {titulo: título do gráfico, tipo_grafico: barras ou linha ou pizza, rotulos: [rótulos em texto], valores: [números, sem R$ e sem formatação]}. Quando o usuário pedir um PDF (gerar, criar, baixar, salvar ou montar um PDF), use gerar_pdf: escreva o conteúdo completo no campo conteudo, em texto simples com quebras de linha, e confirme na resposta que o PDF foi gerado. Quando o usuário pedir um gráfico, use gerar_grafico: escolha barras para comparar valores, linha para evolução no tempo e pizza para partes de um todo; os campos são exatamente rotulos e valores (nunca labels/values), os valores são só números e os rótulos são textos curtos. Use somente dados que o usuário forneceu ou preços do catálogo acima; nunca invente dados. ANÁLISE DE DADOS: quando o usuário pedir para analisar dados, com ou sem tabela e gráfico, responda com o JSON de ação gerar_grafico e coloque no campo resposta a análise completa em texto, incluindo uma tabela markdown com os dados quando ela ajudar; ou seja, análise, tabela e gráfico vão juntos na mesma resposta JSON. Se ele pedir só análise ou só tabela, sem gráfico, responda em texto normal com a tabela markdown. Se faltar um dado essencial para a ação (por exemplo, qual produto, ou nome/e-mail/senha para criar a conta), NÃO retorne JSON: responda com texto normal pedindo o dado que falta. Se o usuário pedir para apagar algo, excluir conta ou cancelar pedido, responda com texto pedindo confirmação antes de agir."
 ].join(" ");
 
+function normalizarAcao(acao) {
+  if (!acao || typeof acao !== "object") return acao;
+  if (acao.tipo === "gerar_grafico") {
+    acao.rotulos = acao.rotulos || acao.labels || [];
+    const brutos = acao.valores || acao.values || [];
+    acao.valores = brutos.map((v) => typeof v === "string" ? Number(v.replace(/[^0-9,.-]/g, "").replace(",", ".")) : Number(v));
+    acao.titulo = acao.titulo || acao.title || "Gráfico";
+    acao.tipo_grafico = acao.tipo_grafico || acao.tipoGrafico || acao.chart_type || "barras";
+    delete acao.labels; delete acao.values; delete acao.title; delete acao.chart_type;
+  }
+  return acao;
+}
 function extrairResposta(texto) {
   const limpo = texto.replace(/```json|```/g, "").trim();
-  if (limpo.startsWith("{")) {
-    try {
-      const obj = JSON.parse(limpo);
-      if (typeof obj.resposta === "string") return obj;
-    } catch (e) { /* não é JSON válido: trata como texto */ }
+  // Aceita JSON puro e também texto de análise/tabela seguido do JSON da
+  // ação (o modelo às vezes mistura os dois); o texto antes do JSON vira
+  // a resposta, para análise + tabela + gráfico chegarem juntos.
+  const inicio = limpo.indexOf("{");
+  if (inicio >= 0) {
+    for (let fim = limpo.length; fim > inicio; fim--) {
+      if (limpo[fim - 1] !== "}") continue;
+      try {
+        const obj = JSON.parse(limpo.slice(inicio, fim));
+        if (obj && (typeof obj.resposta === "string" || obj.acao)) {
+          const antes = limpo.slice(0, inicio).trim();
+          const resposta = antes.length > 20 ? antes : (typeof obj.resposta === "string" ? obj.resposta : antes);
+          return { resposta, acao: normalizarAcao(obj.acao) };
+        }
+      } catch (e) { /* tenta um fim menor */ }
+    }
   }
   return { resposta: texto };
 }
@@ -37,7 +60,7 @@ export default async function handler(req, res) {
     return;
   }
   const mensagem = typeof req.body?.mensagem === "string" ? req.body.mensagem.trim() : "";
-  if (!mensagem || mensagem.length > 1000) {
+  if (!mensagem || mensagem.length > 4000) {
     res.status(400).json({ erro: "Mensagem inválida." });
     return;
   }
@@ -63,7 +86,7 @@ export default async function handler(req, res) {
             ...(Array.isArray(req.body?.historico) ? req.body.historico.slice(-10).map((m) => ({ role: m.quem === "user" ? "user" : "model", parts: [{ text: String(m.texto || "").slice(0, 1000) }] })) : []),
             { parts: [{ text: mensagem }] }
           ],
-          generationConfig: { temperature: 0.7, maxOutputTokens: 800 }
+          generationConfig: { temperature: 0.7, maxOutputTokens: 1600 }
         })
       }
     );

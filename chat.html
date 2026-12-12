@@ -34,9 +34,6 @@
   .msg.user{align-self:flex-end;background:#2a1445;color:#fff;border-bottom-right-radius:4px}
   .msg.bot{align-self:flex-start;background:#fff;border:1px solid #e4e7ec;border-bottom-left-radius:4px;color:#0f172a}
   .msg.bot.digitando{color:#64748b}
-  .acoes-msg{margin-top:10px}
-  .btn-pdf{background:#fff;color:#2a1445;border:1px solid #d0d5dd;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600}
-  .btn-pdf:hover{border-color:#2a1445}
   .tabela-wrap{overflow-x:auto;margin:10px 0}
   table.tabela-mara{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
   table.tabela-mara th,table.tabela-mara td{border:1px solid #e4e7ec;padding:8px 10px;text-align:left}
@@ -91,10 +88,8 @@ const saudacao = document.getElementById("saudacao");
 const input = document.getElementById("input");
 let historico = [];
 try { historico = JSON.parse(localStorage.getItem(CHAVE) || "[]"); } catch (e) { historico = []; }
-historico.forEach(m => addMsg(m.texto, m.quem, false));
-if (historico.length) saudacao.style.display = "none";
 
-function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(historico.slice(-30))); } catch (e) {} }
+function salvarHistorico() { try { localStorage.setItem(CHAVE, JSON.stringify(historico.slice(-30))); } catch (e) {} }
 // Gerador de PDF embutido (sem biblioteca externa, sem custo): monta um
 // PDF 1.4 com fonte Helvetica, quebra de linha e várias páginas, e baixa o
 // arquivo no navegador. Acentos em latin-1 são preservados; caracteres fora
@@ -175,19 +170,21 @@ function renderizarMensagem(texto) {
   while (i < linhas.length) {
     const linha = linhas[i].trim();
     const prox = (linhas[i + 1] || "").trim();
-    if (linha.startsWith("|") && /^\|?[\s:|-]+\|?$/.test(prox) && prox.includes("-")) {
-      const cab = linha.split("|").map(c => c.trim()).filter(Boolean);
+    if (linha.includes("|") && /^\|?[\s:|-]+\|?$/.test(prox) && prox.includes("-") && prox.includes("|")) {
+      const celulas = s => s.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+      const cab = celulas(linha);
       i += 2;
       let corpo = "";
-      while (i < linhas.length && linhas[i].trim().startsWith("|")) {
-        const cels = linhas[i].split("|").map(c => c.trim()).filter(Boolean);
+      while (i < linhas.length && linhas[i].includes("|") && linhas[i].trim()) {
+        const cels = celulas(linhas[i]);
         corpo += "<tr>" + cels.map(c => "<td>" + comNegrito(c) + "</td>").join("") + "</tr>";
         i++;
       }
       html += "<div class=\"tabela-wrap\"><table class=\"tabela-mara\"><thead><tr>" + cab.map(c => "<th>" + comNegrito(c) + "</th>").join("") + "</tr></thead><tbody>" + corpo + "</tbody></table></div>";
       continue;
     }
-    html += comNegrito(linhas[i]) + "<br>";
+    const tituloMd = linhas[i].match(/^#{1,4}\s+(.*)$/);
+    html += (tituloMd ? "<b>" + comNegrito(tituloMd[1]) + "</b>" : comNegrito(linhas[i])) + "<br>";
     i++;
   }
   return html;
@@ -201,7 +198,7 @@ function elSVG(tag, attrs) {
   return el;
 }
 function desenharGrafico(titulo, tipo, rotulos, valores) {
-  const vals = valores.map(Number).filter(v => !isNaN(v));
+  const vals = valores.map(v => typeof v === "string" ? Number(v.replace(/[^0-9,.-]/g, "").replace(",", ".")) : Number(v)).filter(v => !isNaN(v));
   const rot = rotulos.map(String);
   const n = Math.min(vals.length, rot.length);
   const wrap = document.createElement("div");
@@ -270,6 +267,16 @@ function desenharGrafico(titulo, tipo, rotulos, valores) {
   wrap.appendChild(svg);
   return wrap;
 }
+// Recria a conversa salva, com os gráficos na ordem em que apareceram.
+historico.forEach(m => {
+  if (m.acao && m.acao.tipo === "gerar_grafico") {
+    const d = document.createElement("div");
+    d.className = "msg bot";
+    d.appendChild(desenharGrafico(m.acao.titulo || "Gráfico", m.acao.tipo_grafico || "barras", m.acao.rotulos || [], m.acao.valores || []));
+    lista.appendChild(d);
+  } else if (m.texto) addMsg(m.texto, m.quem, false);
+});
+if (historico.length) saudacao.style.display = "none";
 function addMsg(texto, quem, guardar = true) {
   saudacao.style.display = "none";
   const d = document.createElement("div");
@@ -277,19 +284,8 @@ function addMsg(texto, quem, guardar = true) {
   if (quem === "bot") d.innerHTML = renderizarMensagem(texto);
   else d.textContent = texto;
   lista.appendChild(d);
-  if (quem === "bot" && texto && !/está digitando/.test(texto)) {
-    const acoes = document.createElement("div");
-    acoes.className = "acoes-msg";
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-pdf";
-    btn.textContent = "Baixar PDF";
-    btn.addEventListener("click", () => gerarPDF("Resposta da Mara", texto));
-    acoes.appendChild(btn);
-    d.appendChild(acoes);
-  }
   window.scrollTo(0, document.body.scrollHeight);
-  if (guardar) { historico.push({ texto, quem }); salvar(); }
+  if (guardar) { historico.push({ texto, quem }); salvarHistorico(); }
   return d;
 }
 function respostaRegras(q) {
@@ -349,15 +345,19 @@ function executarAcao(acao) {
     gerarPDF(acao.titulo || "Documento da Mara", acao.conteudo);
     return "PDF gerado e baixado: " + (acao.titulo || "documento") + ".";
   }
-  if (acao.tipo === "gerar_grafico" && Array.isArray(acao.rotulos) && Array.isArray(acao.valores) && acao.valores.length) {
+  const rotulosGrafico = acao.rotulos || acao.labels;
+  const valoresGrafico = (acao.valores || acao.values || []).map(v => typeof v === "string" ? Number(v.replace(/[^0-9,.-]/g, "").replace(",", ".")) : Number(v));
+  if (acao.tipo === "gerar_grafico" && Array.isArray(rotulosGrafico) && valoresGrafico.length) {
     const tipoGrafico = acao.tipo_grafico === "linha" || acao.tipo_grafico === "pizza" ? acao.tipo_grafico : "barras";
-    const grafico = desenharGrafico(acao.titulo || "Gráfico", tipoGrafico, acao.rotulos, acao.valores);
+    const grafico = desenharGrafico(acao.titulo || acao.title || "Gráfico", tipoGrafico, rotulosGrafico, valoresGrafico);
     const d = document.createElement("div");
     d.className = "msg bot";
     d.appendChild(grafico);
     lista.appendChild(d);
+    historico.push({ texto: "", quem: "bot", acao: { tipo: "gerar_grafico", titulo: acao.titulo || acao.title || "Gráfico", tipo_grafico: tipoGrafico, rotulos: rotulosGrafico, valores: valoresGrafico } });
+    salvarHistorico();
     window.scrollTo(0, document.body.scrollHeight);
-    return "Gráfico pronto logo abaixo.";
+    return null;
   }
   if (acao.tipo === "limpar_carrinho") { salvar("khaireluna_cart", []); return "Carrinho limpo."; }
   if (acao.tipo === "ver_carrinho") {
@@ -429,8 +429,9 @@ async function perguntar(texto) {
     const dados = await r.json().catch(() => ({}));
     digitando.remove();
     if (dados.acao) {
+      if (dados.resposta) addMsg(dados.resposta, "bot");
       const feito = executarAcao(dados.acao);
-      addMsg(dados.resposta + (feito ? "\n" + feito : ""), "bot");
+      if (feito) addMsg(feito, "bot");
     } else if (dados.resposta) {
       addMsg(dados.resposta, "bot");
     } else {
