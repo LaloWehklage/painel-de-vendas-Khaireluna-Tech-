@@ -47,7 +47,7 @@ function renderProdutos() {
           ? `<button class="btn" data-aviso="${p.id}">Quero ser avisado</button>`
           : p.tipo === "servico"
           ? `<button class="btn" data-orcamento="${p.id}">Solicitar orçamento</button>`
-          : `<button class="btn" data-add="${p.id}">Adicionar ao carrinho</button>`}
+          : `${p.linkPagamento ? `<a class="btn" href="${p.linkPagamento}" target="_blank" rel="noopener">Comprar agora</a>` : ""}<button class="btn ${p.linkPagamento ? "sec" : ""}" data-add="${p.id}">Adicionar ao carrinho</button>`}
         ${p.linkImpresso ? `<a class="btn sec peq" href="${p.linkImpresso}" target="_blank" rel="noopener">Versão impressa no Clube dos Autores</a>` : ""}
         <button class="btn sec peq" data-detalhe="${p.id}">Ver detalhes</button>
       </div>
@@ -67,7 +67,7 @@ function mostrarDetalhe(id) {
     <p><strong>Preço:</strong> ${p.emBreve ? "Em breve — preço a definir" : formatarPreco(p.preco)}</p>
     ${p.capitulos && p.capitulos.length ? `<p><strong>Conteúdo:</strong> ${p.capitulos.length} capítulos. O progresso pode ser acompanhado no AVA, depois de criar a conta.</p>` : ""}
     ${p.linkImpresso ? `<p>Quer a versão impressa? Ela é vendida no <a href="${p.linkImpresso}" target="_blank" rel="noopener">Clube dos Autores</a>. Aqui no site, o e-book em PDF é mais barato.</p>` : ""}
-    <p>${p.emBreve ? "Este produto ainda está em preparação. Clique em “Quero ser avisado” na Loja para registrar seu interesse." : p.tipo === "servico" ? "Este é um serviço sob consulta. Use o formulário de serviços para pedir um orçamento." : "Para comprar, adicione ao carrinho e finalize com Pix (simulação)."}</p>
+    <p>${p.emBreve ? "Este produto ainda está em preparação. Clique em “Quero ser avisado” na Loja para registrar seu interesse." : p.tipo === "servico" ? "Este é um serviço sob consulta. Use o formulário de serviços para pedir um orçamento." : "Para comprar, clique em “Comprar agora” no card do produto ou adicione ao carrinho e finalize: o pagamento é pelo link do Mercado Pago (Pix ou cartão) e, após a confirmação, o PDF é enviado para o seu e-mail."}</p>
     <button class="btn sec peq" id="fechar-detalhe">Fechar detalhes</button>`;
   document.getElementById("fechar-detalhe").addEventListener("click", () => box.classList.add("hidden"));
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -114,13 +114,25 @@ function renderCarrinho() {
 function abrirCarrinho() { document.getElementById("carrinho").classList.remove("hidden"); renderCarrinho(); }
 function fecharCarrinho() { document.getElementById("carrinho").classList.add("hidden"); }
 
-/* ---------- Checkout simulado (Pix) ---------- */
+/* ---------- Checkout: links de pagamento do Mercado Pago ---------- */
+function linksPagamentoCarrinho() {
+  return getCarrinho().map(i => ({ item: i, produto: produtoPorId(i.id) })).filter(x => x.produto);
+}
+function htmlLinksPagamento() {
+  return linksPagamentoCarrinho().map(({ item, produto: p }) => {
+    if (p.linkPagamento) {
+      return `<p><strong>${esc(p.nome)}</strong> — ${formatarPreco(p.preco)}${item.qtd > 1 ? ` (o link paga 1 unidade; quantidade no carrinho: ${item.qtd})` : ""}<br><a class="btn" href="${p.linkPagamento}" target="_blank" rel="noopener">Pagar no Mercado Pago</a></p>`;
+    }
+    return `<p><strong>${esc(p.nome)}</strong> — ${formatarPreco(p.preco)}${p.id === "mentoria-mensal" ? "/mês" : ""}<br><span class="muted">Sem pagamento online por enquanto: registre o pedido e combine por e-mail (${esc(SITE.email)}).</span></p>`;
+  }).join("");
+}
 function abrirCheckout() {
   if (!getCarrinho().length) { toast("O carrinho está vazio."); return; }
   const total = totalCarrinho();
   const modal = document.getElementById("modal-checkout");
   document.getElementById("resumo-pedido").innerHTML = getCarrinho().map(i => { const p = produtoPorId(i.id); return `<li>${esc(p.nome)} × ${i.qtd} — ${formatarPreco(p.preco * i.qtd)}</li>`; }).join("") + `<li><strong>Total: ${formatarPreco(total)}</strong></li>`;
   document.getElementById("pix-total").textContent = formatarPreco(total);
+  document.getElementById("links-pagamento").innerHTML = htmlLinksPagamento();
   modal.classList.remove("hidden");
 }
 function fecharCheckout() { document.getElementById("modal-checkout").classList.add("hidden"); }
@@ -128,12 +140,14 @@ function confirmarPedido() {
   const nome = document.getElementById("checkout-nome").value.trim();
   const email = document.getElementById("checkout-email").value.trim();
   if (!nome || !email || !email.includes("@")) { document.getElementById("checkout-erro").textContent = "Informe nome e um e-mail válido."; return; }
+  const itens = getCarrinho().map(i => { const p = produtoPorId(i.id); return { id: i.id, nome: p.nome, qtd: i.qtd, preco: p.preco, linkPagamento: p.linkPagamento || null }; });
+  const linksHtml = htmlLinksPagamento();
   const pedidos = ler(LS.orders, []);
   const pedido = {
     id: "KT-" + Date.now().toString().slice(-6),
     data: new Date().toISOString(), nome, email,
-    itens: getCarrinho().map(i => { const p = produtoPorId(i.id); return { id: i.id, nome: p.nome, qtd: i.qtd, preco: p.preco }; }),
-    total: totalCarrinho(), status: "Aguardando pagamento (simulação Pix)"
+    itens,
+    total: totalCarrinho(), status: "Aguardando pagamento no Mercado Pago"
   };
   pedidos.unshift(pedido); salvar(LS.orders, pedidos);
   setCarrinho([]); fecharCheckout(); fecharCarrinho();
@@ -141,8 +155,9 @@ function confirmarPedido() {
   ok.classList.remove("hidden");
   ok.innerHTML = `<h3>Pedido ${esc(pedido.id)} registrado!</h3>
     <p><strong>Total:</strong> ${formatarPreco(pedido.total)} — <strong>Status:</strong> ${esc(pedido.status)}</p>
-    <p>Isso é uma <strong>simulação</strong>: nenhum pagamento real foi feito e nenhum Pix foi gerado de verdade. O pedido ficou salvo neste navegador e aparece na lista de pedidos do AVA.</p>
-    <p>Para pagar de verdade, o pagamento real (Pix) ainda precisa ser integrado. Veja o README.</p>
+    <p>Para concluir, pague cada item pelo seu link do Mercado Pago (Pix ou cartão), em nova aba:</p>
+    ${linksHtml}
+    <p>Após a confirmação do pagamento, o PDF é enviado para <strong>${esc(email)}</strong>. Mentoria, aula e consultoria são agendadas por e-mail. O pedido ficou salvo neste navegador e aparece na lista de pedidos do AVA.</p>
     <button class="btn sec peq" id="fechar-confirmacao">Fechar</button>`;
   document.getElementById("fechar-confirmacao").addEventListener("click", () => ok.classList.add("hidden"));
   renderPedidos(); renderAVA();
@@ -365,13 +380,13 @@ function respostaMara(q) {
   if (/consultoria/.test(t)) return preco("consultoria-ia-1h") + " Consultoria online para empresas e professores aplicarem IA.";
   if (/mentoria/.test(t)) return "Tem mentoria individual de 1 hora (" + formatarPreco(produtoPorId("mentoria-1h").preco) + "), mentoria mensal (" + formatarPreco(produtoPorId("mentoria-mensal").preco) + "/mês) e aula particular avulsa (" + formatarPreco(produtoPorId("aula-particular-avulsa").preco) + "). Veja a seção Mentoria e adicione ao carrinho, ou pergunte aqui.";
   if (/serviço|servico|site|programa|sistema|automação|automacao|iot|assistente de voz|mara/.test(t)) return "Fazemos sites (a partir de R$ 990), programas/sistemas sob medida, automações, assistentes de voz/IoT e assistentes virtuais personalizados para empresas, no estilo da Mara. Preencha o formulário em Serviços com o tipo, a descrição e o prazo — a solicitação fica salva e você pode enviar por e-mail.";
-  if (/pagamento|pix|pagar|comprar/.test(t)) return "O checkout aqui é simulado com Pix: o pagamento real ainda não está integrado. O pedido fica registrado como “aguardando pagamento (simulação)” e aparece no seu AVA.";
+  if (/pagamento|pix|pagar|comprar/.test(t)) return "A compra é pelo link de pagamento do Mercado Pago (Pix ou cartão): clique em “Comprar agora” no card do produto na Loja, ou adicione ao carrinho e finalize — cada produto tem seu próprio link, então vários itens são pagos um a um. Após a confirmação do pagamento, o PDF é enviado para o seu e-mail. A mentoria mensal e os serviços sob consulta são combinados por e-mail.";
   if (/conta|login|cadastro|entrar|senha/.test(t)) return "Para criar sua conta, vá em “Minha conta / AVA”, preencha nome, e-mail e senha e clique em “Criar conta”. Depois é só entrar com e-mail e senha. Os dados ficam só neste navegador.";
   if (/\bia\b|inteligência artificial|inteligencia artificial/.test(t) && !/e-book|ebook|livro/.test(t)) return "A Mara usa o Gemini gratuito quando o backend está ligado; sem backend, ela responde por regras. Veja o README, seção “IA integrada (gratuita)”.";
   if (/contato|email|e-mail|falar/.test(t)) return "Você pode falar com o Lalowehklage pelo e-mail " + SITE.email + " ou pelo formulário de Serviços/Contato aqui no site.";
   if (/ava|progresso|anotação|anotacao|capítulo|capitulo/.test(t)) return "O AVA fica em “Minha conta / AVA”, depois do login. Lá você marca capítulos, acompanha o progresso e salva anotações por livro.";
   if (/oi|olá|ola|bom dia|boa tarde|boa noite/.test(t)) return "Olá! Eu sou a Mara, assistente da Khaireluna Tech. Pergunte sobre produtos, preços, mentoria, serviços, entrega ou como criar sua conta.";
-  return "Posso ajudar com produtos, preços, mentoria, serviços, entrega, pagamento (Pix simulado), contato e como criar sua conta. O que você quer saber?";
+  return "Posso ajudar com produtos, preços, mentoria, serviços, entrega, pagamento pelo Mercado Pago, contato e como criar sua conta. O que você quer saber?";
 }
 async function enviarChat(e) {
   e.preventDefault();

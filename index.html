@@ -17,7 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#loja">Pular para a loja</a>
-<div class="aviso-demo" role="note">Versão demonstrativa: sem backend e sem pagamento real. Contas, pedidos, progresso e anotações ficam só neste navegador (localStorage).</div>
+<div class="aviso-demo" role="note">Pagamento via Mercado Pago (Pix ou cartão) nos produtos com link de pagamento. A entrega do PDF é feita por e-mail após a confirmação do pagamento. Contas e pedidos ficam só neste navegador.</div>
 
 <header class="topo">
   <div class="topo-in">
@@ -99,7 +99,7 @@
         <article class="card"><h3>Mentoria individual — 1 hora</h3><p>Destrave um projeto, revise código ou planeje um site com Lalowehklage, em um encontro online com pauta definida por você.</p><p><strong>R$ 149,90</strong></p><p><a class="btn" href="#loja">Adicionar na Loja</a></p></article>
         <article class="card"><h3>Mentoria mensal — acompanhamento</h3><p>Quatro encontros no mês, plano de estudos, revisão de projetos e suporte entre encontros.</p><p><strong>R$ 397,00/mês</strong></p><p><a class="btn" href="#loja">Adicionar na Loja</a></p></article>
       </div>
-      <p class="muted">Como funciona: 1) escolha a mentoria na Loja; 2) finalize o pedido (simulação Pix); 3) Lalowehklage entra em contato pelo e-mail informado para agendar.</p>
+      <p class="muted">Como funciona: 1) escolha a mentoria na Loja; 2) pague pelo link do Mercado Pago (Pix ou cartão) — a mentoria mensal é combinada por e-mail; 3) Lalowehklage entra em contato pelo e-mail informado para agendar.</p>
     </div>
   </section>
 
@@ -212,7 +212,7 @@
   <div class="wrap">
     <p><strong>Khaireluna Tech</strong> — por Lalowehklage. Magia e tecnologia.</p>
     <p>Contato: <a href="mailto:lalowehklage@gmail.com">lalowehklage@gmail.com</a></p>
-    <p class="pequeno">Versão demonstrativa: pagamento real e backend de contas ainda não integrados. A versão impressa dos livros é vendida no <a href="https://clubedeautores.com.br/books/search?where=books-search&what=Lalowehklage+" target="_blank" rel="noopener">Clube dos Autores</a>.</p>
+    <p class="pequeno">Pagamento via Mercado Pago (Pix ou cartão); entrega do PDF por e-mail após a confirmação do pagamento. A versão impressa dos livros é vendida no <a href="https://clubedeautores.com.br/books/search?where=books-search&what=Lalowehklage+" target="_blank" rel="noopener">Clube dos Autores</a>.</p>
   </div>
 </footer>
 
@@ -220,21 +220,22 @@
   <h2>Seu carrinho</h2>
   <div id="itens-carrinho"></div>
   <p class="total"><span>Total</span><span id="total-carrinho">R$ 0,00</span></p>
-  <p><button class="btn" id="btn-finalizar" type="button">Finalizar compra (Pix — simulação)</button>
+  <p><button class="btn" id="btn-finalizar" type="button">Finalizar compra</button>
   <button class="btn sec" id="fechar-carrinho" type="button">Continuar comprando</button></p>
-  <p class="muted pequeno">Checkout simulado: nenhum pagamento real é feito.</p>
+  <p class="muted pequeno">Pagamento pelo Mercado Pago (Pix ou cartão), um link por produto.</p>
 </aside>
 
 <div class="modal-fundo hidden" id="modal-checkout" role="dialog" aria-modal="true" aria-labelledby="titulo-checkout">
   <div class="modal">
-    <h2 id="titulo-checkout">Finalizar compra — Pix (simulação)</h2>
+    <h2 id="titulo-checkout">Finalizar compra — Mercado Pago</h2>
     <ul id="resumo-pedido"></ul>
     <p><strong>Total: <span id="pix-total"></span></strong></p>
-    <div class="pix-box">PIX SIMULADO — PLACEHOLDER<br>00020126580014BR.GOV.BCB.PIX0136placeholder-khaireluna-tech-0000000000000000000000000520400005303986544050.00<br><span class="muted">Este código é fictício. O pagamento real ainda não está integrado.</span></div>
+    <div class="pix-box" id="links-pagamento"></div>
+    <p class="muted pequeno">Cada produto tem seu próprio link de pagamento do Mercado Pago (Pix ou cartão), no valor de 1 unidade. Pague cada item pelo seu link, em nova aba. Depois da confirmação do pagamento, o PDF é enviado para o e-mail informado abaixo; mentoria, aula e consultoria são agendadas por e-mail.</p>
     <label for="checkout-nome">Nome</label><input id="checkout-nome" autocomplete="name">
     <label for="checkout-email">E-mail</label><input id="checkout-email" type="email" autocomplete="email">
     <p class="erro" id="checkout-erro" role="alert"></p>
-    <p><button class="btn" id="btn-confirmar-pedido" type="button">Confirmar pedido (simulação)</button>
+    <p><button class="btn" id="btn-confirmar-pedido" type="button">Registrar pedido</button>
     <button class="btn sec" id="fechar-checkout" type="button">Voltar</button></p>
   </div>
 </div>

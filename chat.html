@@ -401,10 +401,13 @@ function executarAcao(acao) {
     const c = ler("khaireluna_cart", []);
     if (!c.length) return "Seu carrinho está vazio, não há pedido para finalizar.";
     const total = c.reduce((s, i) => { const pr = PRODUCTS.find(x => x.id === i.id); return s + (pr && pr.preco ? pr.preco * i.qtd : 0); }, 0);
-    const pedido = { id: "PD-" + Date.now().toString().slice(-6), data: new Date().toISOString(), itens: c.map(i => { const pr = PRODUCTS.find(x => x.id === i.id); return { id: i.id, nome: pr ? pr.nome : i.id, qtd: i.qtd }; }), total, status: "Aguardando pagamento (simulação Pix)" };
+    const pedido = { id: "PD-" + Date.now().toString().slice(-6), data: new Date().toISOString(), itens: c.map(i => { const pr = PRODUCTS.find(x => x.id === i.id); return { id: i.id, nome: pr ? pr.nome : i.id, qtd: i.qtd, linkPagamento: pr && pr.linkPagamento ? pr.linkPagamento : null }; }), total, status: "Aguardando pagamento no Mercado Pago" };
     const pedidos = ler("khaireluna_orders", []); pedidos.unshift(pedido); salvar("khaireluna_orders", pedidos);
     salvar("khaireluna_cart", []);
-    return "Pedido " + pedido.id + " criado, total R$ " + total.toFixed(2).replace(".", ",") + ". O pagamento ainda é uma simulação de Pix — o pagamento real pelo Mercado Pago ainda será ligado.";
+    const linhas = pedido.itens.map(i => i.linkPagamento
+      ? i.nome + " — pague pelo Mercado Pago (Pix ou cartão): " + i.linkPagamento
+      : i.nome + " — sem pagamento online por enquanto, combine por e-mail: lalowehklage@gmail.com");
+    return "Pedido " + pedido.id + " registrado, total R$ " + total.toFixed(2).replace(".", ",") + ". Para concluir, pague cada item pelo seu link (um link por produto):\n" + linhas.join("\n") + "\nApós a confirmação do pagamento, o PDF é enviado para o seu e-mail; mentoria, aula e consultoria são agendadas por e-mail.";
   }
   return null;
 }

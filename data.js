@@ -2,15 +2,16 @@
    Catálogo aprovado em 2026-12-12: na loja só e-books e produtos digitais
    em PDF; a versão impressa dos livros é vendida no Clube dos Autores.
    A compra direta no site é mais barata que no Clube dos Autores.
-   O checkout ainda é simulação Pix: o pagamento real (Mercado Pago)
-   ainda não foi integrado. */
+   Pagamento real via links do Mercado Pago (Pix/cartão) nos produtos
+   com linkPagamento; a entrega do PDF é por e-mail após a confirmação
+   do pagamento. Mentoria mensal e serviços sob consulta não têm link. */
 const SITE = {
   nome: "Khaireluna Tech",
   criador: "Lalowehklage",
   usuario: "Lalowehklage",
   email: "lalowehklage@gmail.com",
   clubeAutores: "https://clubedeautores.com.br/books/search?where=books-search&what=Lalowehklage+",
-  avisoDemo: "Versão demonstrativa: sem backend e sem pagamento real. Contas, pedidos, progresso e anotações ficam só neste navegador (localStorage)."
+  avisoDemo: "Pagamento real via Mercado Pago (Pix/cartão) nos produtos com link de pagamento. Contas, pedidos, progresso e anotações ficam só neste navegador (localStorage)."
 };
 
 /* IA integrada (Mara) — VERSÃO GRATUITA (Gemini)
@@ -72,6 +73,7 @@ const PRODUCTS = [
     tipo: "digital",
     preco: 37.90,
     precoAntigo: null,
+    linkPagamento: "https://mpago.la/1AFCi5G", // Mercado Pago (Pix/cartão)
     linkImpresso: SITE.clubeAutores,
     selo: "Mais vendido",
     descricao: "E-book completo com 79 páginas, 22 capítulos, 22 projetos e 176 exercícios. Aprenda Python do zero, direto no Google Colab, sem instalar nada.",
@@ -85,6 +87,7 @@ const PRODUCTS = [
     tipo: "digital",
     preco: 79.90,
     precoAntigo: null,
+    linkPagamento: "https://mpago.la/2hF7ySw", // Mercado Pago (Pix/cartão)
     linkImpresso: SITE.clubeAutores,
     selo: "Novo",
     descricao: "Material completo de IA Generativa e análise de dados: 534 páginas, 13 unidades e 300 projetos passo a passo, do iniciante ao avançado.",
@@ -98,6 +101,7 @@ const PRODUCTS = [
     tipo: "digital",
     preco: 99.90,
     precoAntigo: 117.80,
+    linkPagamento: "https://mpago.la/29juSU1", // Mercado Pago (Pix/cartão)
     selo: "Pacote",
     descricao: "Os dois e-books juntos: Python no Google Colab e Inteligência Artificial e Análise de Dados. Separados custam R$ 117,80; no pacote, R$ 99,90.",
     detalhes: ["E-book Python no Google Colab (79 páginas)", "E-book Inteligência Artificial e Análise de Dados (534 páginas)", "E-books em PDF", "Economia de R$ 17,90 em relação aos dois separados"],
@@ -175,6 +179,7 @@ const PRODUCTS = [
     tipo: "digital",
     preco: 39.90,
     precoAntigo: null,
+    linkPagamento: "https://mpago.la/28kn2yP", // Mercado Pago (Pix/cartão)
     selo: "Edição da casa",
     descricao: "Baralho personalizado com o tema tecnologia e magia, em PDF para imprimir em casa: 52 cartas + 2 coringas, naipes temáticos, versos com lua sobre circuitos. Para jogar, colecionar e presentear.",
     detalhes: ["54 cartas no total", "Tamanho pôquer", "Naipes: Lâminas Lunares, Corações de Cristal, Sóis de Circuito e Cajados do Éter", "2 coringas: Tecno-Mago da Lua e Eclipse", "PDF para imprimir a 100%, em papel 250–300 g/m², e recortar nas linhas tracejadas"],
@@ -187,6 +192,7 @@ const PRODUCTS = [
     tipo: "digital",
     preco: 39.90,
     precoAntigo: null,
+    linkPagamento: "https://mpago.la/2ggrKa6", // Mercado Pago (Pix/cartão)
     selo: "Novo",
     descricao: "Jogo de cartas estilo UNO para aprender programação brincando: 72 cartas com conceitos de código, em PDF para imprimir em casa.",
     detalhes: ["72 cartas", "PDF para imprimir a 100%, em papel 250–300 g/m²", "Recortar nas linhas tracejadas", "Para sala de aula, família e estudo"],
@@ -199,6 +205,7 @@ const PRODUCTS = [
     tipo: "digital",
     preco: 19.90,
     precoAntigo: null,
+    linkPagamento: "https://mpago.la/2NPZRDX", // Mercado Pago (Pix/cartão)
     selo: "Expansão",
     descricao: "Expansão do UNO da Programação com 36 cartas de HTML, CSS e Banco de Dados, em PDF para imprimir em casa.",
     detalhes: ["36 cartas", "Requer o UNO da Programação", "PDF para imprimir a 100%, em papel 250–300 g/m²", "Recortar nas linhas tracejadas"],
@@ -211,6 +218,7 @@ const PRODUCTS = [
     tipo: "digital",
     preco: 49.90,
     precoAntigo: 59.80,
+    linkPagamento: "https://mpago.la/2jfZzVp", // Mercado Pago (Pix/cartão)
     selo: "Pacote",
     descricao: "O UNO da Programação completo: jogo base com 72 cartas mais a expansão HTML, CSS e Banco de Dados com 36 cartas. Separados custam R$ 59,80; no kit, R$ 49,90.",
     detalhes: ["108 cartas no total", "Jogo base + expansão", "PDF para imprimir a 100%, em papel 250–300 g/m²", "Recortar nas linhas tracejadas"],
@@ -236,6 +244,7 @@ const PRODUCTS = [
     tipo: "mentoria",
     preco: 149.90,
     precoAntigo: null,
+    linkPagamento: "https://mpago.la/32MCSK9", // Mercado Pago (Pix/cartão)
     selo: "Ao vivo",
     descricao: "Uma hora com Lalowehklage para destravar um projeto, revisar código, planejar um site ou tirar dúvidas de Python, Colab e tecnologia.",
     detalhes: ["1 hora ao vivo", "Encontro online", "Pauta definida por você", "Resumo e próximos passos por escrito"],
@@ -260,6 +269,7 @@ const PRODUCTS = [
     tipo: "mentoria",
     preco: 99.90,
     precoAntigo: null,
+    linkPagamento: "https://mpago.la/1vLqRUQ", // Mercado Pago (Pix/cartão)
     selo: "Ao vivo",
     descricao: "Uma hora de aula particular online de Python, desenvolvimento web ou IA, no seu ritmo e com as suas dúvidas.",
     detalhes: ["1 hora ao vivo", "Encontro online", "Python, web ou IA", "Material e próximos passos por escrito"],
@@ -320,6 +330,7 @@ const PRODUCTS = [
     tipo: "mentoria",
     preco: 199.90,
     precoAntigo: null,
+    linkPagamento: "https://mpago.la/1sWLdwN", // Mercado Pago (Pix/cartão)
     selo: "Ao vivo",
     descricao: "Uma hora de consultoria online para aplicar IA na sua empresa ou nas suas aulas: ferramentas, automações, materiais e plano de próximos passos.",
     detalhes: ["1 hora ao vivo", "Encontro online", "Para empresas e professores", "Plano de próximos passos por escrito"],

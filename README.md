@@ -23,7 +23,7 @@ Não há build, dependências nem backend.
 - `assets/mara-logo.svg` — logo completa da Mara (lua dourada + circuitos, com o nome MARA).
 - `manifest.webmanifest` e `sw.js` — a Mara é um PWA (app instalável): manifest com nome, ícones 192/512 e início em `chat.html`; service worker cacheia a interface para abrir rápido e offline (o Gemini precisa de rede). Para instalar no Android: abra o site no Chrome, toque nos três pontos e em “Instalar app” / “Adicionar à tela inicial”.
 - `chat.html` — página da Mara em tela cheia, estilo ChatGPT: abre em nova aba ao clicar na Mara, com a saudação “Sou a Mara, assistente de Lalowehklage, como posso te ajudar?” e histórico salvo no navegador.
-- A Mara executa ordens: além de responder, ela age na loja — adiciona/remove produtos do carrinho, mostra o carrinho, registra interesse em e-books em breve, salva anotações e marca capítulos no AVA, solicita orçamentos, abre seções da loja, cria contas e finaliza pedidos (simulação Pix). Fora da loja, ela escreve textos e códigos, explica, resume e traduz, como o Gemini, o ChatGPT e a Muse. O backend (`api/chat.js`) devolve `{resposta, acao}` e o `chat.html` executa a ação no navegador. O que ela NÃO faz: pagamento real (o Mercado Pago ainda não foi ligado — o checkout é simulação), enviar e-mails, apagar contas ou pedir senhas, chaves, cartões e dados bancários.
+- A Mara executa ordens: além de responder, ela age na loja — adiciona/remove produtos do carrinho, mostra o carrinho, registra interesse em e-books em breve, salva anotações e marca capítulos no AVA, solicita orçamentos, abre seções da loja, cria contas e finaliza pedidos devolvendo os links de pagamento do Mercado Pago. Fora da loja, ela escreve textos e códigos, explica, resume e traduz, como o Gemini, o ChatGPT e a Muse. O backend (`api/chat.js`) devolve `{resposta, acao}` e o `chat.html` executa a ação no navegador. O que ela NÃO faz: confirmar pagamento, enviar e-mails, apagar contas ou pedir senhas, chaves, cartões e dados bancários.
 - `assets/mara-icon.svg` — ícone da Mara, usado no botão do chat, no cabeçalho do chat e como favicon.
 - `assets/mara-logo.png` e `assets/mara-icon.webp` — versões em imagem da logo, geradas para download (não entram no deploy por serem binárias).
 - `README.md` — este arquivo.
@@ -44,9 +44,12 @@ Não há build, dependências nem backend.
   - progresso por livro (22 capítulos marcáveis de “Python no Google Colab”),
   - anotações salvas por produto,
   - lista de pedidos feitos neste navegador.
-- **Carrinho / checkout:** alterar quantidade, remover, total. Checkout simulado com Pix:
-  mostra um código Pix **fictício/placeholder** e registra o pedido como
-  “Aguardando pagamento (simulação Pix)”. Nenhum pagamento real é feito.
+- **Carrinho / checkout:** alterar quantidade, remover, total. Pagamento real
+  via links do Mercado Pago (Pix ou cartão), um link por produto
+  (`linkPagamento` em `data.js`); o pedido é registrado como
+  “Aguardando pagamento no Mercado Pago” e o PDF é enviado por e-mail após
+  a confirmação do pagamento. Mentoria mensal e serviços sob consulta não
+  têm link: são combinados por e-mail/orçamento.
 - **Chatbot Mara:** botão flutuante "Mara". Sem backend, responde por regras/keywords sobre produtos,
   preços, mentoria, serviços, entrega, pagamento, contato e como criar conta. Com o backend
   gratuito ligado (abaixo), responde com o Gemini gratuito.
@@ -82,8 +85,7 @@ Catálogo aprovado em 2026-12-12. Na loja só e-books e produtos digitais em
 PDF; a versão impressa dos livros é vendida no Clube dos Autores
 (https://clubedeautores.com.br/books/search?where=books-search&what=Lalowehklage+).
 A compra direta no site é mais barata que no Clube dos Autores.
-Ajuste preços em `data.js`. O checkout ainda é simulação Pix; o pagamento
-real (Mercado Pago) ainda não foi integrado.
+Ajuste preços e links de pagamento (`linkPagamento`, Mercado Pago) em `data.js`.
 
 | Produto | Preço |
 |---|---:|
@@ -117,7 +119,7 @@ Tudo fica só no navegador do usuário, sem servidor:
 - `khaireluna_users` — contas criadas neste navegador (senha guardada como hash simples de demonstração, **não é segurança real**)
 - `khaireluna_session` — sessão atual
 - `khaireluna_cart` — carrinho
-- `khaireluna_orders` — pedidos (simulação)
+- `khaireluna_orders` — pedidos registrados neste navegador
 - `khaireluna_progress` — capítulos concluídos por livro
 - `khaireluna_notes` — anotações por produto
 - `khaireluna_service_requests` — solicitações de serviço
@@ -127,8 +129,10 @@ Limpar os dados do site no navegador apaga contas, pedidos, progresso e anotaç�
 
 ## O que ficou pendente (não está nesta versão)
 
-1. **Pagamento real (Pix):** integrar um provedor real (ex.: Mercado Pago, Stripe, etc.),
-   gerar QR Code/Copia e cola de verdade e confirmar o pagamento no servidor.
+1. **Confirmação automática de pagamento:** hoje o pagamento é por links do
+   Mercado Pago e a entrega do PDF é manual, por e-mail, após a confirmação.
+   Falta webhook/servidor para confirmar e entregar automaticamente, e
+   cobrança recorrente para a mentoria mensal.
 2. **Backend de contas:** contas, pedidos, progresso e anotações hoje existem só no
    navegador de cada usuário. Para valer em qualquer dispositivo, é preciso um backend
    com banco de dados, autenticação segura e recuperação de senha.
