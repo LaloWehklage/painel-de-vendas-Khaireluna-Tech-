@@ -407,7 +407,7 @@ function executarAcao(acao) {
     const linhas = pedido.itens.map(i => i.linkPagamento
       ? i.nome + " — pague pelo Mercado Pago (Pix ou cartão): " + i.linkPagamento
       : i.nome + " — sem pagamento online por enquanto, combine por e-mail: lalowehklage@gmail.com");
-    return "Pedido " + pedido.id + " registrado, total R$ " + total.toFixed(2).replace(".", ",") + ". Para concluir, pague cada item pelo seu link (um link por produto):\n" + linhas.join("\n") + "\nApós a confirmação do pagamento, o PDF é enviado para o seu e-mail; mentoria, aula e consultoria são agendadas por e-mail.";
+    return "Pedido " + pedido.id + " registrado, total R$ " + total.toFixed(2).replace(".", ",") + ". Para concluir, finalize pelo carrinho da loja: todos os itens e quantidades somam e você paga uma vez só, com o total somado, pelo Mercado Pago (Pix ou cartão). Se o pagamento somado não abrir, pague pelos links de cada item:\n" + linhas.join("\n") + "\nApós a confirmação do pagamento, o PDF é enviado para o seu e-mail; mentoria, aula e consultoria são agendadas por e-mail. A mentoria mensal e os serviços sob consulta são combinados por e-mail/orçamento.";
   }
   return null;
 }

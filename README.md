@@ -20,10 +20,17 @@ Não há build, dependências nem backend.
 - `data.js` — **todos os produtos, preços e capítulos editáveis aqui**.
 - `app.js` — carrinho, contas, AVA, serviços e chatbot (só localStorage).
 - `api/chat.js` — backend gratuito da Mara (Gemini, plano gratuito), para deploy na Vercel.
+- `api/checkout.js` — checkout somado do Mercado Pago (Checkout Pro): cria a
+  preferência com todos os itens e quantidades do carrinho, com preços
+  validados no servidor, e devolve o `init_point` para o cliente pagar uma
+  vez só, com o total somado. Requer a variável de ambiente
+  `MP_ACCESS_TOKEN` na Vercel (token criado no painel de desenvolvedores do
+  Mercado Pago; nunca no código, no GitHub ou no chat). Sem o token, a loja
+  volta para os links de pagamento por produto.
 - `assets/mara-logo.svg` — logo completa da Mara (lua dourada + circuitos, com o nome MARA).
 - `manifest.webmanifest` e `sw.js` — a Mara é um PWA (app instalável): manifest com nome, ícones 192/512 e início em `chat.html`; service worker cacheia a interface para abrir rápido e offline (o Gemini precisa de rede). Para instalar no Android: abra o site no Chrome, toque nos três pontos e em “Instalar app” / “Adicionar à tela inicial”.
 - `chat.html` — página da Mara em tela cheia, estilo ChatGPT: abre em nova aba ao clicar na Mara, com a saudação “Sou a Mara, assistente de Lalowehklage, como posso te ajudar?” e histórico salvo no navegador.
-- A Mara executa ordens: além de responder, ela age na loja — adiciona/remove produtos do carrinho, mostra o carrinho, registra interesse em e-books em breve, salva anotações e marca capítulos no AVA, solicita orçamentos, abre seções da loja, cria contas e finaliza pedidos devolvendo os links de pagamento do Mercado Pago. Fora da loja, ela escreve textos e códigos, explica, resume e traduz, como o Gemini, o ChatGPT e a Muse. O backend (`api/chat.js`) devolve `{resposta, acao}` e o `chat.html` executa a ação no navegador. O que ela NÃO faz: confirmar pagamento, enviar e-mails, apagar contas ou pedir senhas, chaves, cartões e dados bancários.
+- A Mara executa ordens: além de responder, ela age na loja — adiciona/remove produtos do carrinho, mostra o carrinho, registra interesse em e-books em breve, salva anotações e marca capítulos no AVA, solicita orçamentos, abre seções da loja, cria contas e finaliza pedidos orientando a pagar o total somado do carrinho, uma vez só, pelo Mercado Pago. Fora da loja, ela escreve textos e códigos, explica, resume e traduz, como o Gemini, o ChatGPT e a Muse. O backend (`api/chat.js`) devolve `{resposta, acao}` e o `chat.html` executa a ação no navegador. O que ela NÃO faz: confirmar pagamento, enviar e-mails, apagar contas ou pedir senhas, chaves, cartões e dados bancários.
 - `assets/mara-icon.svg` — ícone da Mara, usado no botão do chat, no cabeçalho do chat e como favicon.
 - `assets/mara-logo.png` e `assets/mara-icon.webp` — versões em imagem da logo, geradas para download (não entram no deploy por serem binárias).
 - `README.md` — este arquivo.
@@ -45,11 +52,15 @@ Não há build, dependências nem backend.
   - anotações salvas por produto,
   - lista de pedidos feitos neste navegador.
 - **Carrinho / checkout:** alterar quantidade, remover, total. Pagamento real
-  via links do Mercado Pago (Pix ou cartão), um link por produto
-  (`linkPagamento` em `data.js`); o pedido é registrado como
-  “Aguardando pagamento no Mercado Pago” e o PDF é enviado por e-mail após
-  a confirmação do pagamento. Mentoria mensal e serviços sob consulta não
-  têm link: são combinados por e-mail/orçamento.
+  via Mercado Pago (Pix ou cartão): “Comprar agora” usa o link de cada
+  produto (`linkPagamento` em `data.js`) e finalizar o carrinho soma todos
+  os itens e quantidades num pagamento único (`api/checkout.js`, preços
+  validados no servidor; requer `MP_ACCESS_TOKEN` na Vercel). Sem o token,
+  o checkout mostra os links por produto como alternativa. O pedido é
+  registrado como “Aguardando pagamento no Mercado Pago” e o PDF é enviado
+  por e-mail após a confirmação do pagamento. Mentoria mensal e serviços
+  sob consulta não entram no pagamento online: são combinados por
+  e-mail/orçamento.
 - **Chatbot Mara:** botão flutuante "Mara". Sem backend, responde por regras/keywords sobre produtos,
   preços, mentoria, serviços, entrega, pagamento, contato e como criar conta. Com o backend
   gratuito ligado (abaixo), responde com o Gemini gratuito.
@@ -129,9 +140,11 @@ Limpar os dados do site no navegador apaga contas, pedidos, progresso e anotaç�
 
 ## O que ficou pendente (não está nesta versão)
 
-1. **Confirmação automática de pagamento:** hoje o pagamento é por links do
-   Mercado Pago e a entrega do PDF é manual, por e-mail, após a confirmação.
-   Falta webhook/servidor para confirmar e entregar automaticamente, e
+1. **Confirmação automática de pagamento:** o checkout somado do Mercado
+   Pago já está implementado (`api/checkout.js`), mas só funciona depois de
+   configurar `MP_ACCESS_TOKEN` na Vercel; até lá valem os links por
+   produto. A entrega do PDF continua manual, por e-mail, após a
+   confirmação. Falta webhook para confirmar e entregar automaticamente, e
    cobrança recorrente para a mentoria mensal.
 2. **Backend de contas:** contas, pedidos, progresso e anotações hoje existem só no
    navegador de cada usuário. Para valer em qualquer dispositivo, é preciso um backend

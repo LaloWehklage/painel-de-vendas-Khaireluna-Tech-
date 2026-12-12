@@ -2,16 +2,18 @@
    Catálogo aprovado em 2026-12-12: na loja só e-books e produtos digitais
    em PDF; a versão impressa dos livros é vendida no Clube dos Autores.
    A compra direta no site é mais barata que no Clube dos Autores.
-   Pagamento real via links do Mercado Pago (Pix/cartão) nos produtos
-   com linkPagamento; a entrega do PDF é por e-mail após a confirmação
-   do pagamento. Mentoria mensal e serviços sob consulta não têm link. */
+   Pagamento real via Mercado Pago (Pix/cartão): Comprar agora usa o
+   linkPagamento de cada produto e o carrinho soma todos os itens e
+   quantidades num pagamento único (api/checkout.js, preços validados
+   no servidor). A entrega do PDF é por e-mail após a confirmação do
+   pagamento. Mentoria mensal e serviços sob consulta não têm link. */
 const SITE = {
   nome: "Khaireluna Tech",
   criador: "Lalowehklage",
   usuario: "Lalowehklage",
   email: "lalowehklage@gmail.com",
   clubeAutores: "https://clubedeautores.com.br/books/search?where=books-search&what=Lalowehklage+",
-  avisoDemo: "Pagamento real via Mercado Pago (Pix/cartão) nos produtos com link de pagamento. Contas, pedidos, progresso e anotações ficam só neste navegador (localStorage)."
+  avisoDemo: "Pagamento real via Mercado Pago (Pix/cartão), com o total do carrinho somado num pagamento único. Contas, pedidos, progresso e anotações ficam só neste navegador (localStorage)."
 };
 
 /* IA integrada (Mara) — VERSÃO GRATUITA (Gemini)
