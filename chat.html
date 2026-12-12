@@ -28,9 +28,7 @@
   .saudacao img{width:110px;height:auto;border-radius:20px}
   .saudacao h1{font-size:26px;line-height:1.35;margin:18px 0 8px;font-weight:700;letter-spacing:-.02em;color:#101828}
   .saudacao p{color:#475467;margin:0}
-  .sugestoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
-  .sugestoes button{background:#fff;color:#344054;border:1px solid #d0d5dd;border-radius:999px;padding:9px 15px;cursor:pointer;font-size:14px;font-weight:500}
-  .sugestoes button:hover{border-color:#2a1445;color:#2a1445}
+  .capacidades{color:#475467;max-width:560px;margin:22px auto 0;line-height:1.6;font-size:15px}
   #mensagens{display:flex;flex-direction:column;gap:16px}
   .msg{max-width:85%;padding:12px 16px;border-radius:16px;line-height:1.55;white-space:pre-wrap}
   .msg.user{align-self:flex-end;background:#2a1445;color:#fff;border-bottom-right-radius:4px}
@@ -72,17 +70,7 @@
     <img src="assets/mara-logo.svg" alt="Logo da Mara">
     <h1>Sou a Mara, assistente de Lalowehklage, como posso te ajudar?</h1>
     <p>Pergunte sobre produtos, preços, mentoria, serviços ou como criar sua conta.</p>
-    <div class="sugestoes">
-      <button type="button">O que a Khaireluna Tech vende?</button>
-      <button type="button">Qual o preço do e-book Python?</button>
-      <button type="button">Como funciona a mentoria?</button>
-      <button type="button">Como criar minha conta?</button>
-      <button type="button">Adiciona o e-book Python no carrinho</button>
-      <button type="button">Escreve um texto sobre programação para iniciantes</button>
-      <button type="button">Cria um PDF com um resumo de Python</button>
-      <button type="button">Mostra uma tabela com os preços</button>
-      <button type="button">Cria um gráfico com os preços dos produtos</button>
-    </div>
+    <p class="capacidades">Também posso tirar dúvidas de programação, escrever textos, resumir, traduzir e gerar PDF, tabelas e gráficos. É só escrever sua pergunta no campo abaixo.</p>
   </div>
   <div id="mensagens"></div>
 </main>
@@ -306,7 +294,7 @@ function addMsg(texto, quem, guardar = true) {
 }
 function respostaRegras(q) {
   const t = q.toLowerCase();
-  if (/impresso|impressa|clube dos autores|clube de autores/.test(t)) return "Na loja vendemos só e-books em PDF, e a compra direta aqui no site é mais barata. A versão impressa dos livros é vendida no Clube dos Autores: " + CLUBE + "";";
+  if (/impresso|impressa|clube dos autores|clube de autores/.test(t)) return "Na loja vendemos só e-books em PDF, e a compra direta aqui no site é mais barata. A versão impressa dos livros é vendida no Clube dos Autores: " + CLUBE + ".";
   if (/preço|preco|valor|quanto custa/.test(t) && /uno/.test(t)) return "UNO da Programação R$ 39,90; expansão HTML, CSS e Banco de Dados R$ 19,90; kit completo com 108 cartas R$ 49,90 — tudo em PDF para imprimir.";
   if (/preço|preco|valor|quanto custa/.test(t) && /pacote/.test(t)) return "O pacote com os e-books de Python e de IA custa R$ 99,90 (separados: R$ 117,80).";
   if (/preço|preco|valor|quanto custa/.test(t) && /python/.test(t)) return "O e-book Python no Google Colab custa R$ 37,90 aqui no site, mais barato que no Clube dos Autores, onde fica a versão impressa. O baralho Khaireluna Tech em PDF custa R$ 39,90.";
@@ -463,10 +451,6 @@ document.getElementById("form").addEventListener("submit", e => {
   addMsg(texto, "user");
   perguntar(texto);
 });
-document.querySelectorAll(".sugestoes button").forEach(b => b.addEventListener("click", () => {
-  addMsg(b.textContent, "user");
-  perguntar(b.textContent);
-}));
 document.getElementById("nova").addEventListener("click", () => {
   historico = [];
   try { localStorage.removeItem(CHAVE); } catch (e) {}
