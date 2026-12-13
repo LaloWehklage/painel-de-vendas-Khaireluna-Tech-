@@ -227,6 +227,32 @@ const PRODUCTS = [
     capitulos: [],
   },
   {
+    id: "calendario-magico-2027",
+    nome: "Calendário Mágico Tecnológico 2027 (PDF + wallpapers)",
+    categoria: "E-books",
+    tipo: "digital",
+    preco: 29.90,
+    precoAntigo: null,
+    checkoutOnline: true, // sem link fixo: Comprar agora e carrinho usam o checkout somado
+    selo: "Novo",
+    descricao: "Um ano inteiro de magia e tecnologia: 12 meses com fases da Lua, sabbats da Roda Sul e feriados, grimório tecnológico mensal com ritual, checklist e notas, o Ritual da Virada 2026 para 2027, a Roda Tech do Ano e o calendário lunar completo de 2027. Bônus: 12 wallpapers para celular, um para cada mês. PDF para imprimir ou usar na tela, na identidade dark da Khaireluna Tech.",
+    detalhes: ["PDF de 29 páginas A4", "12 meses com fases da Lua, sabbats da Roda Sul e feriados", "Grimório tecnológico mensal com ritual, checklist e notas", "Ritual da Virada 2026 para 2027 e Roda Tech do Ano", "Bônus: ZIP com 12 wallpapers para celular", "Entrega por e-mail após a confirmação do pagamento"],
+    capitulos: [],
+  },
+  {
+    id: "pequenos-magos-do-codigo",
+    nome: "Pequenos Magos do Código — livro de colorir e programar (PDF)",
+    categoria: "Jogos",
+    tipo: "digital",
+    preco: 49.90,
+    precoAntigo: null,
+    checkoutOnline: true, // sem link fixo: Comprar agora e carrinho usam o checkout somado
+    selo: "Novo",
+    descricao: "500 missões para colorir, desenhar e programar com a Mara e o Khaire, em 10 mundos: Comandos, Algoritmos, Padrões e Loops, Variáveis, Decisões, Funções, Dados, Debug, Jogos e IA. Labirintos, criptogramas, desenho passo a passo, completar o desenho e código de verdade, sempre com o fundamento de pensamento computacional na página e níveis Bronze, Prata e Ouro para cada idade. Para crianças de 7 a 12 anos. Acompanha gabarito para adultos. PDF em A4 paisagem, para imprimir em casa.",
+    detalhes: ["Para crianças de 7 a 12 anos", "505 páginas em A4 paisagem", "500 missões em 10 mundos, com chefão por mundo", "Níveis Bronze, Prata e Ouro na mesma página", "Gabarito para adultos com 290 respostas, incluído", "PDF para imprimir em casa, quantas páginas quiser", "Entrega por e-mail após a confirmação do pagamento"],
+    capitulos: [],
+  },
+  {
     id: "kit-personalizados",
     nome: "Kit de personalizados Khaireluna Tech",
     categoria: "Personalizados",

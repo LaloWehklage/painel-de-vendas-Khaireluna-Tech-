@@ -27,6 +27,8 @@ const CATALOGO = {
   "uno-programacao": { nome: "UNO da Programação — 72 cartas (PDF)", preco: 39.90 },
   "expansao-uno-html-css-bd": { nome: "Expansão UNO — HTML, CSS e Banco de Dados, 36 cartas (PDF)", preco: 19.90 },
   "kit-uno-completo": { nome: "Kit UNO Completo — jogo base + expansão, 108 cartas (PDF)", preco: 49.90 },
+  "calendario-magico-2027": { nome: "Calendário Mágico Tecnológico 2027 (PDF + wallpapers)", preco: 29.90 },
+  "pequenos-magos-do-codigo": { nome: "Pequenos Magos do Código — livro de colorir e programar (PDF)", preco: 49.90 },
   "mentoria-1h": { nome: "Mentoria individual — 1 hora", preco: 149.90 },
   "aula-particular-avulsa": { nome: "Aula particular avulsa — 1 hora", preco: 99.90 },
   "consultoria-ia-1h": { nome: "Consultoria de IA para empresas e professores — 1 hora", preco: 199.90 }

@@ -107,6 +107,8 @@ Ajuste preços e links de pagamento (`linkPagamento`, Mercado Pago) em `data.js`
 | Expansão UNO HTML, CSS e Banco de Dados — 36 cartas (PDF) | R$ 19,90 |
 | Kit UNO Completo — 108 cartas (PDF) | R$ 49,90 |
 | Baralho Khaireluna Tech — 52 cartas + 2 coringas (PDF) | R$ 39,90 |
+| Calendário Mágico Tecnológico 2027 (PDF + 12 wallpapers) | R$ 29,90 |
+| Pequenos Magos do Código — livro de colorir e programar, 7 a 12 anos (PDF) | R$ 49,90 |
 | Mentoria individual — 1 hora | R$ 149,90 |
 | Mentoria mensal — acompanhamento | R$ 397,00/mês |
 | Aula particular avulsa — 1 hora | R$ 99,90 |

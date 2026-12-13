@@ -47,7 +47,7 @@ function renderProdutos() {
           ? `<button class="btn" data-aviso="${p.id}">Quero ser avisado</button>`
           : p.tipo === "servico"
           ? `<button class="btn" data-orcamento="${p.id}">Solicitar orçamento</button>`
-          : `${p.linkPagamento ? `<a class="btn" href="${p.linkPagamento}" target="_blank" rel="noopener">Comprar agora</a>` : ""}<button class="btn ${p.linkPagamento ? "sec" : ""}" data-add="${p.id}">Adicionar ao carrinho</button>`}
+          : `${p.linkPagamento ? `<a class="btn" href="${p.linkPagamento}" target="_blank" rel="noopener">Comprar agora</a>` : p.checkoutOnline ? `<button class="btn" data-comprar="${p.id}">Comprar agora</button>` : ""}<button class="btn ${(p.linkPagamento || p.checkoutOnline) ? "sec" : ""}" data-add="${p.id}">Adicionar ao carrinho</button>`}
         ${p.linkImpresso ? `<a class="btn sec peq" href="${p.linkImpresso}" target="_blank" rel="noopener">Versão impressa no Clube dos Autores</a>` : ""}
         <button class="btn sec peq" data-detalhe="${p.id}">Ver detalhes</button>
       </div>
@@ -126,8 +126,14 @@ function fecharCarrinho() { document.getElementById("carrinho").classList.add("h
 function itensCheckout() {
   return getCarrinho().map(i => ({ item: i, produto: produtoPorId(i.id) })).filter(x => x.produto);
 }
-function itensPagaveis() { return itensCheckout().filter(x => x.produto.linkPagamento); }
-function itensForaCheckout() { return itensCheckout().filter(x => !x.produto.linkPagamento); }
+function produtoPagavel(p) { return !!(p.linkPagamento || p.checkoutOnline); }
+function itensPagaveis() { return itensCheckout().filter(x => produtoPagavel(x.produto)); }
+function itensForaCheckout() { return itensCheckout().filter(x => !produtoPagavel(x.produto)); }
+function comprarAgora(id) {
+  const c = getCarrinho();
+  if (!c.find(i => i.id === id)) { c.push({ id, qtd: 1 }); setCarrinho(c); }
+  abrirCheckout();
+}
 function totalPagavel() {
   return itensPagaveis().reduce((s, x) => s + x.produto.preco * x.item.qtd, 0);
 }
@@ -135,6 +141,9 @@ function htmlLinksPagamento() {
   return itensCheckout().map(({ item, produto: p }) => {
     if (p.linkPagamento) {
       return `<p><strong>${esc(p.nome)}</strong> — ${formatarPreco(p.preco)}${item.qtd > 1 ? ` (o link paga 1 unidade; quantidade no carrinho: ${item.qtd})` : ""}<br><a class="btn" href="${p.linkPagamento}" target="_blank" rel="noopener">Pagar no Mercado Pago</a></p>`;
+    }
+    if (p.checkoutOnline) {
+      return `<p><strong>${esc(p.nome)}</strong> — ${formatarPreco(p.preco)}<br><span class="muted">Este produto não tem link de pagamento individual: ele é pago pelo botão “Pagar o total no Mercado Pago” acima. Se o pagamento somado falhar, registre o pedido e combine por e-mail (${esc(SITE.email)}).</span></p>`;
     }
     return `<p><strong>${esc(p.nome)}</strong> — ${formatarPreco(p.preco)}${p.id === "mentoria-mensal" ? "/mês" : ""}<br><span class="muted">Sem pagamento online por enquanto: registre o pedido e combine por e-mail (${esc(SITE.email)}).</span></p>`;
   }).join("");
@@ -145,7 +154,7 @@ function abrirCheckout() {
   const fora = itensForaCheckout();
   const modal = document.getElementById("modal-checkout");
   document.getElementById("resumo-pedido").innerHTML = itensCheckout().map(({ item, produto: p }) =>
-    `<li>${esc(p.nome)} × ${item.qtd} — ${formatarPreco(p.preco * item.qtd)}${p.linkPagamento ? "" : " (fora do pagamento online, combinar por e-mail)"}</li>`).join("");
+    `<li>${esc(p.nome)} × ${item.qtd} — ${formatarPreco(p.preco * item.qtd)}${produtoPagavel(p) ? "" : " (fora do pagamento online, combinar por e-mail)"}</li>`).join("");
   document.getElementById("pix-total").textContent = formatarPreco(totalPagavel());
   document.getElementById("checkout-aviso").textContent = fora.length
     ? "Atenção: " + fora.map(x => x.produto.nome).join(", ") + " não entra no pagamento online (mentoria mensal e serviços sob consulta são combinados por e-mail/orçamento). O total acima soma só os itens pagáveis."
@@ -446,21 +455,25 @@ function respostaMara(q) {
   if (/preço|preco|valor|quanto custa|quanto é/.test(t)) {
     if (t.includes("pacote")) return preco("pacote-python-ia");
     if (t.includes("uno")) return preco("uno-programacao") + " " + preco("expansao-uno-html-css-bd") + " " + preco("kit-uno-completo");
+    if (/calend[aá]rio/.test(t)) return preco("calendario-magico-2027");
+    if (/colorir|pequenos magos|magos do c[oó]digo/.test(t)) return preco("pequenos-magos-do-codigo");
     if (t.includes("baralho")) return preco("baralho-khaireluna");
     if (/inteligência artificial|inteligencia artificial|análise de dados|analise de dados/.test(t)) return preco("ebook-ia-generativa");
     if (t.includes("python")) return preco("ebook-python") + " Comprando direto aqui no site sai mais barato que no Clube dos Autores; a versão impressa é vendida lá.";
     if (t.includes("aula")) return preco("aula-particular-avulsa");
     if (t.includes("consultoria")) return preco("consultoria-ia-1h");
     if (t.includes("mentoria")) return preco("mentoria-1h") + " Mentoria mensal: " + formatarPreco(produtoPorId("mentoria-mensal").preco) + "/mês.";
-    return "Preços: " + preco("ebook-python") + " | " + preco("ebook-ia-generativa") + " | " + preco("pacote-python-ia") + " | " + preco("uno-programacao") + " | " + preco("baralho-khaireluna") + " | " + preco("mentoria-1h") + ". Serviços são sob consulta, e a criação de site é a partir de R$ 990.";
+    return "Preços: " + preco("ebook-python") + " | " + preco("ebook-ia-generativa") + " | " + preco("pacote-python-ia") + " | " + preco("calendario-magico-2027") + " | " + preco("pequenos-magos-do-codigo") + " | " + preco("uno-programacao") + " | " + preco("baralho-khaireluna") + " | " + preco("mentoria-1h") + ". Serviços são sob consulta, e a criação de site é a partir de R$ 990.";
   }
   if (/entrega|frete|prazo/.test(t)) return "E-books e jogos são em PDF: depois da compra, o arquivo é enviado para o seu e-mail. Não vendemos versão impressa na loja — os livros impressos ficam no Clube dos Autores: " + SITE.clubeAutores;
   if (/em breve|lançamento|lançamentos|novos livros|novos ebooks|novos e-books/.test(t)) return "Em breve: e-books de JavaScript, HTML e CSS, Criação Web, Jogos no ensino de programação e IA na programação, além do kit de personalizados Khaireluna Tech. Na Loja, clique em “Quero ser avisado” no produto que você quer.";
   if (/javascript|java script/.test(t)) return "O e-book de JavaScript está em breve: lógica, DOM, eventos e projetos práticos para a web. Clique em “Quero ser avisado” na Loja.";
   if (/html|css/.test(t)) return "O e-book de HTML e CSS está em breve: estrutura, estilo, responsividade e páginas bonitas do zero. Clique em “Quero ser avisado” na Loja.";
   if (/criação web|criacao web|criar site|criar um site/.test(t)) return "O e-book de Criação Web está em breve: do primeiro site à publicação, com HTML, CSS e JavaScript juntos. Clique em “Quero ser avisado” na Loja.";
+  if (/calend[aá]rio/.test(t)) return preco("calendario-magico-2027") + " São 29 páginas em PDF com os 12 meses, fases da Lua, sabbats da Roda Sul, grimório tecnológico mensal e o Ritual da Virada, mais um ZIP com 12 wallpapers para celular. A entrega é por e-mail após a confirmação do pagamento.";
+  if (/colorir|pequenos magos|magos do c[oó]digo|crian[cç]a|infantil/.test(t)) return preco("pequenos-magos-do-codigo") + " É o livro de colorir que ensina programação para crianças de 7 a 12 anos: 500 missões em 10 mundos com a Mara e o Khaire, em PDF A4 paisagem para imprimir em casa, com gabarito para adultos incluído. A entrega é por e-mail após a confirmação do pagamento.";
   if (/uno/.test(t)) return preco("uno-programacao") + " Tem também a expansão HTML, CSS e Banco de Dados (" + formatarPreco(produtoPorId("expansao-uno-html-css-bd").preco) + ") e o kit completo com 108 cartas (" + formatarPreco(produtoPorId("kit-uno-completo").preco) + "), tudo em PDF para imprimir em casa.";
-  if (/jogos|jogo/.test(t)) return "Temos o UNO da Programação (" + formatarPreco(produtoPorId("uno-programacao").preco) + "), a expansão HTML, CSS e Banco de Dados, o kit UNO completo e o baralho Khaireluna Tech, todos em PDF para imprimir. O e-book Jogos no ensino de programação está em breve.";
+  if (/jogos|jogo/.test(t)) return "Temos o UNO da Programação (" + formatarPreco(produtoPorId("uno-programacao").preco) + "), a expansão HTML, CSS e Banco de Dados, o kit UNO completo, o baralho Khaireluna Tech e o livro de colorir Pequenos Magos do Código para crianças de 7 a 12 anos, todos em PDF para imprimir. O e-book Jogos no ensino de programação está em breve.";
   if (/integrada|integrar/.test(t) && /\bia\b|inteligência artificial|inteligencia artificial|mara/.test(t)) return "A Mara usa o Gemini gratuito quando o backend está ligado; sem backend, ela responde por regras. Veja o README, seção “IA integrada (gratuita)”.";
   if ((/\bia\b|inteligência artificial|inteligencia artificial/.test(t)) && (/e-book|ebook|livro|curso|aprender|ensino|na programação/.test(t))) return "O e-book de IA na programação está em breve: como usar Inteligência Artificial para aprender, criar e acelerar projetos. Clique em “Quero ser avisado” na Loja.";
   if (/pacote/.test(t)) return preco("pacote-python-ia") + " São os e-books de Python e de IA juntos, mais barato que comprar separados.";
@@ -498,6 +511,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("grade-produtos").addEventListener("click", (e) => {
     const aviso = e.target.closest("[data-aviso]"); if (aviso) { registrarAviso(aviso.dataset.aviso); return; }
+    const comprar = e.target.closest("[data-comprar]"); if (comprar) { comprarAgora(comprar.dataset.comprar); return; }
     const add = e.target.closest("[data-add]"); if (add) { addCarrinho(add.dataset.add); return; }
     const det = e.target.closest("[data-detalhe]"); if (det) { mostrarDetalhe(det.dataset.detalhe); return; }
     const orc = e.target.closest("[data-orcamento]"); if (orc) {
